@@ -1,0 +1,128 @@
+test_id,test_category,principal,annual_interest_rate,loan_term_years,expected_monthly_payment,expected_total_payment,expected_total_interest,description
+# Standard Mortgage Scenarios
+TC001,standard,300000,6.5,30,1896.20,682632.00,382632.00,Standard 30-year fixed mortgage
+TC002,standard,200000,5.0,15,1581.59,284686.20,84686.20,Standard 15-year fixed mortgage
+TC003,standard,500000,7.0,30,3326.51,1197543.60,697543.60,High-value 30-year mortgage
+TC004,standard,150000,4.5,20,948.97,227752.80,77752.80,20-year mortgage with moderate rate
+TC005,standard,400000,6.0,25,2577.10,773130.00,373130.00,25-year mortgage
+
+# First-Time Homebuyer Scenarios
+TC006,first_time_buyer,250000,6.25,30,1539.29,554143.40,304143.40,First-time buyer starter home
+TC007,first_time_buyer,180000,5.75,30,1050.54,378194.40,198194.40,Affordable starter home
+TC008,first_time_buyer,220000,6.0,30,1319.01,474843.60,254843.60,Entry-level home purchase
+
+# Luxury Home Scenarios
+TC009,luxury,1000000,6.5,30,6320.68,2275444.80,1275444.80,Luxury home purchase
+TC010,luxury,750000,7.0,30,4989.77,1796317.20,1046317.20,High-end property
+TC011,luxury,1500000,6.75,30,9731.29,3503264.40,2003264.40,Premium luxury home
+
+# Investment Property Scenarios
+TC012,investment,350000,7.5,30,2447.22,881000.00,531000.00,Investment property higher rate
+TC013,investment,275000,7.25,25,1987.45,596235.00,321235.00,Rental property 25-year
+TC014,investment,425000,7.0,30,2827.53,1017911.00,592911.00,Multi-unit investment
+
+# Refinance Scenarios
+TC015,refinance,280000,5.5,20,1927.95,462708.00,182708.00,Refinance to lower rate
+TC016,refinance,320000,5.25,15,2573.89,463300.20,143300.20,Refinance to shorter term
+TC017,refinance,450000,5.75,25,2836.76,851028.00,401028.00,Cash-out refinance
+
+# Low Interest Rate Scenarios
+TC018,low_rate,300000,3.0,30,1264.81,455331.60,155331.60,Historic low rate scenario
+TC019,low_rate,250000,3.5,15,1787.21,321697.80,71697.80,Low rate 15-year
+TC020,low_rate,400000,2.75,30,1632.96,587865.60,187865.60,Very low rate scenario
+
+# High Interest Rate Scenarios
+TC021,high_rate,200000,8.0,30,1467.53,528311.00,328311.00,High rate environment
+TC022,high_rate,300000,9.0,30,2413.87,869193.00,569193.00,Very high rate scenario
+TC023,high_rate,250000,8.5,15,2462.87,443316.60,193316.60,High rate short term
+
+# Short-Term Loan Scenarios
+TC024,short_term,100000,5.0,5,1887.12,113227.20,13227.20,5-year mortgage
+TC025,short_term,150000,5.5,7,2175.03,182702.52,32702.52,7-year mortgage
+TC026,short_term,200000,6.0,10,2220.41,266449.20,66449.20,10-year mortgage
+
+# Long-Term Loan Scenarios
+TC027,long_term,300000,6.5,40,1793.55,861504.00,561504.00,40-year extended mortgage
+TC028,long_term,350000,6.0,35,2013.65,845733.00,495733.00,35-year mortgage
+
+# Small Loan Scenarios
+TC029,small_loan,50000,6.0,15,421.93,75947.40,25947.40,Small home improvement loan
+TC030,small_loan,75000,5.5,10,814.20,97704.00,22704.00,Small property loan
+TC031,small_loan,25000,6.5,5,489.15,29349.00,4349.00,Very small loan
+
+# Large Loan Scenarios
+TC032,large_loan,2000000,6.25,30,12314.59,4433252.40,2433252.40,Jumbo loan
+TC033,large_loan,3000000,6.5,30,18962.04,6826334.40,3826334.40,Super jumbo loan
+TC034,large_loan,5000000,6.75,30,32437.63,11677547.00,6677547.00,Ultra high-value loan
+
+# Zero Interest Rate Scenarios
+TC035,zero_interest,120000,0.0,10,1000.00,120000.00,0.00,Zero interest rate loan
+TC036,zero_interest,240000,0.0,20,1000.00,240000.00,0.00,Zero interest 20-year
+TC037,zero_interest,60000,0.0,5,1000.00,60000.00,0.00,Zero interest short term
+
+# Very Low Interest Rate Scenarios
+TC038,very_low_rate,300000,0.5,30,897.58,323128.80,23128.80,Near-zero interest rate
+TC039,very_low_rate,200000,1.0,15,1194.25,214965.00,14965.00,1% interest rate
+TC040,very_low_rate,250000,0.25,30,726.05,261378.00,11378.00,Quarter percent rate
+
+# Boundary Value Scenarios
+TC041,boundary,1,6.5,1,0.09,1.04,0.04,Minimum principal $1
+TC042,boundary,10000000,6.5,30,63206.83,22754459.00,12754459.00,Very large principal
+TC043,boundary,100000,0.01,30,282.07,101545.20,1545.20,Near-zero rate
+TC044,boundary,100000,25.0,15,2095.50,377190.00,277190.00,Very high rate 25%
+TC045,boundary,50000,5.0,1,4280.37,51364.44,1364.44,1-year term minimum
+
+# Regional Market Scenarios (US Markets)
+TC046,regional_us,450000,6.75,30,2920.05,1051218.00,601218.00,California market average
+TC047,regional_us,275000,6.25,30,1693.22,609559.20,334559.20,Texas market average
+TC048,regional_us,350000,6.5,30,2212.24,796406.40,446406.40,Florida market average
+TC049,regional_us,225000,6.0,30,1349.26,485733.60,260733.60,Midwest market average
+TC050,regional_us,525000,7.0,30,3492.84,1257422.40,732422.40,Northeast market average
+
+# Down Payment Impact Scenarios (showing different loan amounts after down payment)
+TC051,down_payment_impact,285000,6.5,30,1801.39,648500.40,363500.40,5% down on $300K home
+TC052,down_payment_impact,270000,6.5,30,1706.58,614368.80,344368.80,10% down on $300K home
+TC053,down_payment_impact,240000,6.5,30,1516.96,546105.60,306105.60,20% down on $300K home
+TC054,down_payment_impact,225000,6.5,30,1422.15,511974.00,286974.00,25% down on $300K home
+
+# ARM vs Fixed Comparison Base Scenarios
+TC055,arm_comparison,300000,5.5,30,1703.37,613213.20,313213.20,Initial ARM rate scenario
+TC056,arm_comparison,300000,6.0,30,1798.65,647514.00,347514.00,ARM after first adjustment
+TC057,arm_comparison,300000,7.0,30,1995.91,718527.60,418527.60,ARM worst case scenario
+
+# Debt-to-Income Ratio Test Scenarios
+TC058,dti_test,180000,6.5,30,1137.72,409579.20,229579.20,28% DTI on $4000 income
+TC059,dti_test,216000,6.5,30,1365.26,491494.00,275494.00,28% DTI on $4875 income
+TC060,dti_test,252000,6.5,30,1592.81,573411.60,321411.60,28% DTI on $5690 income
+
+# Stress Test Scenarios
+TC061,stress_test,300000,10.0,30,2632.71,947775.60,647775.60,Rate spike scenario
+TC062,stress_test,300000,12.0,30,3085.84,1110902.40,810902.40,Severe rate increase
+TC063,stress_test,300000,15.0,30,3793.24,1365566.40,1065566.40,Extreme rate scenario
+
+# Precision Test Scenarios
+TC064,precision,123456.78,6.543,30,781.89,281480.40,158023.62,Decimal precision test
+TC065,precision,999999.99,5.555,25,6175.89,1852767.00,852767.01,Large decimal precision
+TC066,precision,100000.01,6.001,15,843.86,151894.80,51894.79,Small decimal precision
+
+# Seasonal Rate Scenarios
+TC067,seasonal,300000,6.25,30,1847.15,664974.00,364974.00,Spring buying season rate
+TC068,seasonal,300000,6.75,30,1945.79,700484.40,400484.40,Fall rate scenario
+TC069,seasonal,300000,6.0,30,1798.65,647514.00,347514.00,Winter rate scenario
+
+# Credit Score Impact Scenarios (different rates based on credit)
+TC070,credit_impact,300000,5.5,30,1703.37,613213.20,313213.20,Excellent credit 760+
+TC071,credit_impact,300000,6.0,30,1798.65,647514.00,347514.00,Good credit 700-759
+TC072,credit_impact,300000,6.75,30,1945.79,700484.40,400484.40,Fair credit 650-699
+TC073,credit_impact,300000,7.5,30,2097.64,755151.00,455151.00,Poor credit 600-649
+TC074,credit_impact,300000,8.5,30,2306.74,830427.00,530427.00,Bad credit below 600
+
+# Amortization Verification Scenarios
+TC075,amortization,100000,6.0,10,1110.21,133225.20,33225.20,10-year amortization check
+TC076,amortization,200000,5.5,15,1634.17,294150.60,94150.60,15-year amortization check
+TC077,amortization,300000,6.5,30,1896.20,682632.00,382632.00,30-year amortization check
+
+# Rounding Test Scenarios
+TC078,rounding,100000,6.666,15,871.89,156940.20,56940.20,Repeating decimal rate
+TC079,rounding,333333,5.555,20,2295.67,550960.80,217627.80,Repeating principal
+TC080,rounding,111111,7.777,25,833.89,250167.00,139056.00,Multiple repeating decimals

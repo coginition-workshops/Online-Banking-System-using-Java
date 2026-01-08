@@ -1,0 +1,47 @@
+test_id,test_category,principal,annual_interest_rate,loan_term_years,expected_error,description
+# Invalid Principal Values
+INV001,invalid_principal,0,6.5,30,Principal amount must be greater than zero,Zero principal
+INV002,invalid_principal,-100000,6.5,30,Principal amount must be greater than zero,Negative principal
+INV003,invalid_principal,-1,6.5,30,Principal amount must be greater than zero,Negative one dollar principal
+INV004,invalid_principal,-0.01,6.5,30,Principal amount must be greater than zero,Small negative principal
+
+# Invalid Interest Rate Values
+INV005,invalid_rate,300000,-1,30,Interest rate cannot be negative,Negative interest rate -1%
+INV006,invalid_rate,300000,-5,30,Interest rate cannot be negative,Negative interest rate -5%
+INV007,invalid_rate,300000,-0.01,30,Interest rate cannot be negative,Small negative interest rate
+INV008,invalid_rate,300000,-100,30,Interest rate cannot be negative,Large negative interest rate
+
+# Invalid Loan Term Values
+INV009,invalid_term,300000,6.5,0,Loan term must be greater than zero,Zero loan term
+INV010,invalid_term,300000,6.5,-1,Loan term must be greater than zero,Negative one year term
+INV011,invalid_term,300000,6.5,-5,Loan term must be greater than zero,Negative five year term
+INV012,invalid_term,300000,6.5,-30,Loan term must be greater than zero,Negative thirty year term
+
+# Multiple Invalid Values
+INV013,multiple_invalid,0,-1,0,Principal amount must be greater than zero,All values invalid
+INV014,multiple_invalid,-100000,-5,-10,Principal amount must be greater than zero,All negative values
+INV015,multiple_invalid,0,6.5,30,Principal amount must be greater than zero,Zero principal with valid others
+
+# Boundary Invalid Values
+INV016,boundary_invalid,-0.001,6.5,30,Principal amount must be greater than zero,Just below zero principal
+INV017,boundary_invalid,300000,-0.001,30,Interest rate cannot be negative,Just below zero rate
+INV018,boundary_invalid,300000,6.5,-0.001,Loan term must be greater than zero,Fractional negative term
+
+# Type Validation (for UI testing - non-numeric inputs)
+INV019,type_invalid,abc,6.5,30,Invalid number format,Non-numeric principal
+INV020,type_invalid,300000,abc,30,Invalid number format,Non-numeric interest rate
+INV021,type_invalid,300000,6.5,abc,Invalid number format,Non-numeric loan term
+INV022,type_invalid,,,30,Invalid number format,Empty principal and rate
+INV023,type_invalid,300000,,30,Invalid number format,Empty interest rate
+INV024,type_invalid,,6.5,30,Invalid number format,Empty principal
+
+# Special Character Inputs (for UI testing)
+INV025,special_chars,$300000,6.5,30,Invalid number format,Dollar sign in principal
+INV026,special_chars,300000,6.5%,30,Invalid number format,Percent sign in rate
+INV027,special_chars,300,000,6.5,30,Invalid number format,Comma in principal
+INV028,special_chars,300000,6.5,30 years,Invalid number format,Text in loan term
+
+# Whitespace Inputs (for UI testing)
+INV029,whitespace, ,6.5,30,Invalid number format,Space only principal
+INV030,whitespace,300000, ,30,Invalid number format,Space only rate
+INV031,whitespace,300000,6.5, ,Invalid number format,Space only term

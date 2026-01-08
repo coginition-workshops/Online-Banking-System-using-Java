@@ -1,0 +1,314 @@
+{
+  "testData": {
+    "standardScenarios": [
+      {
+        "testId": "TC001",
+        "description": "Standard 30-year fixed mortgage",
+        "principal": 300000,
+        "annualInterestRate": 6.5,
+        "loanTermYears": 30,
+        "expectedMonthlyPayment": 1896.20,
+        "expectedTotalPayment": 682632.00,
+        "expectedTotalInterest": 382632.00
+      },
+      {
+        "testId": "TC002",
+        "description": "Standard 15-year fixed mortgage",
+        "principal": 200000,
+        "annualInterestRate": 5.0,
+        "loanTermYears": 15,
+        "expectedMonthlyPayment": 1581.59,
+        "expectedTotalPayment": 284686.20,
+        "expectedTotalInterest": 84686.20
+      },
+      {
+        "testId": "TC003",
+        "description": "High-value 30-year mortgage",
+        "principal": 500000,
+        "annualInterestRate": 7.0,
+        "loanTermYears": 30,
+        "expectedMonthlyPayment": 3326.51,
+        "expectedTotalPayment": 1197543.60,
+        "expectedTotalInterest": 697543.60
+      },
+      {
+        "testId": "TC004",
+        "description": "20-year mortgage with moderate rate",
+        "principal": 150000,
+        "annualInterestRate": 4.5,
+        "loanTermYears": 20,
+        "expectedMonthlyPayment": 948.97,
+        "expectedTotalPayment": 227752.80,
+        "expectedTotalInterest": 77752.80
+      },
+      {
+        "testId": "TC005",
+        "description": "25-year mortgage",
+        "principal": 400000,
+        "annualInterestRate": 6.0,
+        "loanTermYears": 25,
+        "expectedMonthlyPayment": 2577.10,
+        "expectedTotalPayment": 773130.00,
+        "expectedTotalInterest": 373130.00
+      }
+    ],
+    "zeroInterestScenarios": [
+      {
+        "testId": "TC035",
+        "description": "Zero interest rate 10-year loan",
+        "principal": 120000,
+        "annualInterestRate": 0.0,
+        "loanTermYears": 10,
+        "expectedMonthlyPayment": 1000.00,
+        "expectedTotalPayment": 120000.00,
+        "expectedTotalInterest": 0.00
+      },
+      {
+        "testId": "TC036",
+        "description": "Zero interest 20-year loan",
+        "principal": 240000,
+        "annualInterestRate": 0.0,
+        "loanTermYears": 20,
+        "expectedMonthlyPayment": 1000.00,
+        "expectedTotalPayment": 240000.00,
+        "expectedTotalInterest": 0.00
+      }
+    ],
+    "edgeCaseScenarios": [
+      {
+        "testId": "TC041",
+        "description": "Minimum principal $1",
+        "principal": 1,
+        "annualInterestRate": 6.5,
+        "loanTermYears": 1,
+        "expectedMonthlyPayment": 0.09,
+        "expectedTotalPayment": 1.04,
+        "expectedTotalInterest": 0.04
+      },
+      {
+        "testId": "TC042",
+        "description": "Very large principal $10M",
+        "principal": 10000000,
+        "annualInterestRate": 6.5,
+        "loanTermYears": 30,
+        "expectedMonthlyPayment": 63206.83,
+        "expectedTotalPayment": 22754459.00,
+        "expectedTotalInterest": 12754459.00
+      },
+      {
+        "testId": "TC044",
+        "description": "Very high interest rate 25%",
+        "principal": 100000,
+        "annualInterestRate": 25.0,
+        "loanTermYears": 15,
+        "expectedMonthlyPayment": 2095.50,
+        "expectedTotalPayment": 377190.00,
+        "expectedTotalInterest": 277190.00
+      },
+      {
+        "testId": "TC045",
+        "description": "Minimum 1-year term",
+        "principal": 50000,
+        "annualInterestRate": 5.0,
+        "loanTermYears": 1,
+        "expectedMonthlyPayment": 4280.37,
+        "expectedTotalPayment": 51364.44,
+        "expectedTotalInterest": 1364.44
+      }
+    ],
+    "comparisonScenarios": {
+      "termComparison": [
+        {
+          "testId": "COMP001",
+          "description": "15-year vs 30-year comparison - 15 year",
+          "principal": 300000,
+          "annualInterestRate": 6.5,
+          "loanTermYears": 15,
+          "expectedMonthlyPayment": 2613.32,
+          "expectedTotalPayment": 470397.60,
+          "expectedTotalInterest": 170397.60
+        },
+        {
+          "testId": "COMP002",
+          "description": "15-year vs 30-year comparison - 30 year",
+          "principal": 300000,
+          "annualInterestRate": 6.5,
+          "loanTermYears": 30,
+          "expectedMonthlyPayment": 1896.20,
+          "expectedTotalPayment": 682632.00,
+          "expectedTotalInterest": 382632.00,
+          "interestSavingsVs15Year": -212234.40
+        }
+      ],
+      "rateComparison": [
+        {
+          "testId": "RATE001",
+          "description": "Rate comparison - 5%",
+          "principal": 300000,
+          "annualInterestRate": 5.0,
+          "loanTermYears": 30,
+          "expectedMonthlyPayment": 1610.46,
+          "expectedTotalPayment": 579765.60,
+          "expectedTotalInterest": 279765.60
+        },
+        {
+          "testId": "RATE002",
+          "description": "Rate comparison - 6%",
+          "principal": 300000,
+          "annualInterestRate": 6.0,
+          "loanTermYears": 30,
+          "expectedMonthlyPayment": 1798.65,
+          "expectedTotalPayment": 647514.00,
+          "expectedTotalInterest": 347514.00
+        },
+        {
+          "testId": "RATE003",
+          "description": "Rate comparison - 7%",
+          "principal": 300000,
+          "annualInterestRate": 7.0,
+          "loanTermYears": 30,
+          "expectedMonthlyPayment": 1995.91,
+          "expectedTotalPayment": 718527.60,
+          "expectedTotalInterest": 418527.60
+        },
+        {
+          "testId": "RATE004",
+          "description": "Rate comparison - 8%",
+          "principal": 300000,
+          "annualInterestRate": 8.0,
+          "loanTermYears": 30,
+          "expectedMonthlyPayment": 2201.29,
+          "expectedTotalPayment": 792464.40,
+          "expectedTotalInterest": 492464.40
+        }
+      ]
+    },
+    "amortizationVerification": [
+      {
+        "testId": "AMORT001",
+        "description": "First payment breakdown verification",
+        "principal": 300000,
+        "annualInterestRate": 6.5,
+        "loanTermYears": 30,
+        "month": 1,
+        "expectedPayment": 1896.20,
+        "expectedPrincipalPortion": 271.20,
+        "expectedInterestPortion": 1625.00,
+        "expectedRemainingBalance": 299728.80
+      },
+      {
+        "testId": "AMORT002",
+        "description": "Mid-term payment breakdown (month 180)",
+        "principal": 300000,
+        "annualInterestRate": 6.5,
+        "loanTermYears": 30,
+        "month": 180,
+        "expectedPayment": 1896.20,
+        "expectedPrincipalPortion": 764.89,
+        "expectedInterestPortion": 1131.31,
+        "expectedRemainingBalance": 208779.54
+      },
+      {
+        "testId": "AMORT003",
+        "description": "Final payment breakdown (month 360)",
+        "principal": 300000,
+        "annualInterestRate": 6.5,
+        "loanTermYears": 30,
+        "month": 360,
+        "expectedPayment": 1896.20,
+        "expectedPrincipalPortion": 1886.00,
+        "expectedInterestPortion": 10.20,
+        "expectedRemainingBalance": 0.00
+      }
+    ],
+    "creditScoreImpact": [
+      {
+        "testId": "CREDIT001",
+        "creditScoreRange": "760+",
+        "creditRating": "Excellent",
+        "principal": 300000,
+        "annualInterestRate": 5.5,
+        "loanTermYears": 30,
+        "expectedMonthlyPayment": 1703.37
+      },
+      {
+        "testId": "CREDIT002",
+        "creditScoreRange": "700-759",
+        "creditRating": "Good",
+        "principal": 300000,
+        "annualInterestRate": 6.0,
+        "loanTermYears": 30,
+        "expectedMonthlyPayment": 1798.65
+      },
+      {
+        "testId": "CREDIT003",
+        "creditScoreRange": "650-699",
+        "creditRating": "Fair",
+        "principal": 300000,
+        "annualInterestRate": 6.75,
+        "loanTermYears": 30,
+        "expectedMonthlyPayment": 1945.79
+      },
+      {
+        "testId": "CREDIT004",
+        "creditScoreRange": "600-649",
+        "creditRating": "Poor",
+        "principal": 300000,
+        "annualInterestRate": 7.5,
+        "loanTermYears": 30,
+        "expectedMonthlyPayment": 2097.64
+      },
+      {
+        "testId": "CREDIT005",
+        "creditScoreRange": "Below 600",
+        "creditRating": "Bad",
+        "principal": 300000,
+        "annualInterestRate": 8.5,
+        "loanTermYears": 30,
+        "expectedMonthlyPayment": 2306.74
+      }
+    ],
+    "downPaymentImpact": [
+      {
+        "testId": "DOWN001",
+        "homePrice": 300000,
+        "downPaymentPercent": 5,
+        "downPaymentAmount": 15000,
+        "loanAmount": 285000,
+        "annualInterestRate": 6.5,
+        "loanTermYears": 30,
+        "expectedMonthlyPayment": 1801.39
+      },
+      {
+        "testId": "DOWN002",
+        "homePrice": 300000,
+        "downPaymentPercent": 10,
+        "downPaymentAmount": 30000,
+        "loanAmount": 270000,
+        "annualInterestRate": 6.5,
+        "loanTermYears": 30,
+        "expectedMonthlyPayment": 1706.58
+      },
+      {
+        "testId": "DOWN003",
+        "homePrice": 300000,
+        "downPaymentPercent": 20,
+        "downPaymentAmount": 60000,
+        "loanAmount": 240000,
+        "annualInterestRate": 6.5,
+        "loanTermYears": 30,
+        "expectedMonthlyPayment": 1516.96
+      },
+      {
+        "testId": "DOWN004",
+        "homePrice": 300000,
+        "downPaymentPercent": 25,
+        "downPaymentAmount": 75000,
+        "loanAmount": 225000,
+        "annualInterestRate": 6.5,
+        "loanTermYears": 30,
+        "expectedMonthlyPayment": 1422.15
+      }
+    ]
+  }
+}
