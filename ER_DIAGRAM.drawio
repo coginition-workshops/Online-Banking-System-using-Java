@@ -1,0 +1,403 @@
+<mxfile host="app.diagrams.net" modified="2026-01-22T11:08:00.000Z" agent="Devin AI" version="21.0.0" type="device">
+  <diagram id="online-banking-er-diagram" name="Entity Relationship Diagram">
+    <mxGraphModel dx="1422" dy="794" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        
+        <!-- Title -->
+        <mxCell id="title" value="Online Banking System - Entity Relationship Diagram" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=24;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="284" y="20" width="600" height="40" as="geometry" />
+        </mxCell>
+        
+        <!-- Users Entity -->
+        <mxCell id="users-entity" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="80" y="100" width="280" height="280" as="geometry" />
+        </mxCell>
+        <mxCell id="users-header" value="users" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#6c8ebf;strokeColor=#6c8ebf;fontColor=#ffffff;fontStyle=1;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="80" y="100" width="280" height="30" as="geometry" />
+        </mxCell>
+        
+        <!-- Users Attributes -->
+        <mxCell id="users-pk" value="PK" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=10;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="90" y="140" width="30" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="users-id" value="id : BIGINT" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=11;align=left;spacingLeft=5;" vertex="1" parent="1">
+          <mxGeometry x="120" y="140" width="230" height="25" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="users-uk1" value="UK" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=10;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="90" y="170" width="30" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="users-username" value="username : VARCHAR(50) NOT NULL" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=11;align=left;spacingLeft=5;" vertex="1" parent="1">
+          <mxGeometry x="120" y="170" width="230" height="25" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="users-attr1" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="90" y="200" width="30" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="users-password" value="password : VARCHAR(255) NOT NULL" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=11;align=left;spacingLeft=5;" vertex="1" parent="1">
+          <mxGeometry x="120" y="200" width="230" height="25" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="users-attr2" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="90" y="230" width="30" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="users-name" value="name : VARCHAR(100) NOT NULL" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=11;align=left;spacingLeft=5;" vertex="1" parent="1">
+          <mxGeometry x="120" y="230" width="230" height="25" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="users-attr3" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="90" y="260" width="30" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="users-created" value="created_at : TIMESTAMP" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=11;align=left;spacingLeft=5;" vertex="1" parent="1">
+          <mxGeometry x="120" y="260" width="230" height="25" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="users-attr4" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="90" y="290" width="30" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="users-updated" value="updated_at : TIMESTAMP" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=11;align=left;spacingLeft=5;" vertex="1" parent="1">
+          <mxGeometry x="120" y="290" width="230" height="25" as="geometry" />
+        </mxCell>
+        
+        <!-- Indexes for Users -->
+        <mxCell id="users-indexes" value="Indexes:&#xa;- PRIMARY KEY (id)&#xa;- UNIQUE INDEX (username)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=9;align=left;spacingLeft=5;verticalAlign=top;spacingTop=3;" vertex="1" parent="1">
+          <mxGeometry x="90" y="325" width="260" height="45" as="geometry" />
+        </mxCell>
+        
+        <!-- Checking Accounts Entity -->
+        <mxCell id="checking-entity" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="440" y="100" width="300" height="310" as="geometry" />
+        </mxCell>
+        <mxCell id="checking-header" value="checking_accounts" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#82b366;strokeColor=#82b366;fontColor=#ffffff;fontStyle=1;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="440" y="100" width="300" height="30" as="geometry" />
+        </mxCell>
+        
+        <!-- Checking Account Attributes -->
+        <mxCell id="checking-pk" value="PK" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=10;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="450" y="140" width="30" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="checking-id" value="id : BIGINT" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=11;align=left;spacingLeft=5;" vertex="1" parent="1">
+          <mxGeometry x="480" y="140" width="250" height="25" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="checking-uk" value="UK" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=10;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="450" y="170" width="30" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="checking-accnum" value="account_number : VARCHAR(50) NOT NULL" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=11;align=left;spacingLeft=5;" vertex="1" parent="1">
+          <mxGeometry x="480" y="170" width="250" height="25" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="checking-attr1" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="450" y="200" width="30" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="checking-custname" value="customer_name : VARCHAR(100) NOT NULL" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=11;align=left;spacingLeft=5;" vertex="1" parent="1">
+          <mxGeometry x="480" y="200" width="250" height="25" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="checking-attr2" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="450" y="230" width="30" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="checking-balance" value="balance : DECIMAL(19,2) NOT NULL DEFAULT 0" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=11;align=left;spacingLeft=5;" vertex="1" parent="1">
+          <mxGeometry x="480" y="230" width="250" height="25" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="checking-fk" value="FK" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=10;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="450" y="260" width="30" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="checking-userid" value="user_id : BIGINT NOT NULL" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=11;align=left;spacingLeft=5;" vertex="1" parent="1">
+          <mxGeometry x="480" y="260" width="250" height="25" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="checking-attr3" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="450" y="290" width="30" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="checking-created" value="created_at : TIMESTAMP" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=11;align=left;spacingLeft=5;" vertex="1" parent="1">
+          <mxGeometry x="480" y="290" width="250" height="25" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="checking-attr4" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="450" y="320" width="30" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="checking-updated" value="updated_at : TIMESTAMP" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=11;align=left;spacingLeft=5;" vertex="1" parent="1">
+          <mxGeometry x="480" y="320" width="250" height="25" as="geometry" />
+        </mxCell>
+        
+        <!-- Indexes for Checking -->
+        <mxCell id="checking-indexes" value="Indexes:&#xa;- PRIMARY KEY (id)&#xa;- UNIQUE INDEX (account_number)&#xa;- FOREIGN KEY (user_id) REFERENCES users(id)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=9;align=left;spacingLeft=5;verticalAlign=top;spacingTop=3;" vertex="1" parent="1">
+          <mxGeometry x="450" y="355" width="280" height="50" as="geometry" />
+        </mxCell>
+        
+        <!-- Savings Accounts Entity -->
+        <mxCell id="savings-entity" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="80" y="440" width="300" height="340" as="geometry" />
+        </mxCell>
+        <mxCell id="savings-header" value="savings_accounts" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#9673a6;strokeColor=#9673a6;fontColor=#ffffff;fontStyle=1;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="80" y="440" width="300" height="30" as="geometry" />
+        </mxCell>
+        
+        <!-- Savings Account Attributes -->
+        <mxCell id="savings-pk" value="PK" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=10;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="90" y="480" width="30" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="savings-id" value="id : BIGINT" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=11;align=left;spacingLeft=5;" vertex="1" parent="1">
+          <mxGeometry x="120" y="480" width="250" height="25" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="savings-uk" value="UK" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=10;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="90" y="510" width="30" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="savings-accnum" value="account_number : VARCHAR(50) NOT NULL" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=11;align=left;spacingLeft=5;" vertex="1" parent="1">
+          <mxGeometry x="120" y="510" width="250" height="25" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="savings-attr1" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="90" y="540" width="30" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="savings-custname" value="customer_name : VARCHAR(100) NOT NULL" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=11;align=left;spacingLeft=5;" vertex="1" parent="1">
+          <mxGeometry x="120" y="540" width="250" height="25" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="savings-attr2" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="90" y="570" width="30" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="savings-balance" value="balance : DECIMAL(19,2) NOT NULL DEFAULT 0" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=11;align=left;spacingLeft=5;" vertex="1" parent="1">
+          <mxGeometry x="120" y="570" width="250" height="25" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="savings-attr3" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="90" y="600" width="30" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="savings-interest" value="interest_rate : DECIMAL(5,2) DEFAULT 2.50" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=11;align=left;spacingLeft=5;" vertex="1" parent="1">
+          <mxGeometry x="120" y="600" width="250" height="25" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="savings-fk" value="FK" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=10;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="90" y="630" width="30" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="savings-userid" value="user_id : BIGINT NOT NULL" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=11;align=left;spacingLeft=5;" vertex="1" parent="1">
+          <mxGeometry x="120" y="630" width="250" height="25" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="savings-attr4" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="90" y="660" width="30" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="savings-created" value="created_at : TIMESTAMP" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=11;align=left;spacingLeft=5;" vertex="1" parent="1">
+          <mxGeometry x="120" y="660" width="250" height="25" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="savings-attr5" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="90" y="690" width="30" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="savings-updated" value="updated_at : TIMESTAMP" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=11;align=left;spacingLeft=5;" vertex="1" parent="1">
+          <mxGeometry x="120" y="690" width="250" height="25" as="geometry" />
+        </mxCell>
+        
+        <!-- Indexes for Savings -->
+        <mxCell id="savings-indexes" value="Indexes:&#xa;- PRIMARY KEY (id)&#xa;- UNIQUE INDEX (account_number)&#xa;- FOREIGN KEY (user_id) REFERENCES users(id)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=9;align=left;spacingLeft=5;verticalAlign=top;spacingTop=3;" vertex="1" parent="1">
+          <mxGeometry x="90" y="725" width="280" height="50" as="geometry" />
+        </mxCell>
+        
+        <!-- Transactions Entity -->
+        <mxCell id="txn-entity" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="440" y="440" width="300" height="370" as="geometry" />
+        </mxCell>
+        <mxCell id="txn-header" value="transactions" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d79b00;strokeColor=#d79b00;fontColor=#ffffff;fontStyle=1;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="440" y="440" width="300" height="30" as="geometry" />
+        </mxCell>
+        
+        <!-- Transaction Attributes -->
+        <mxCell id="txn-pk" value="PK" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=10;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="450" y="480" width="30" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="txn-id" value="id : BIGINT" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=11;align=left;spacingLeft=5;" vertex="1" parent="1">
+          <mxGeometry x="480" y="480" width="250" height="25" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="txn-uk" value="UK" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=10;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="450" y="510" width="30" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="txn-num" value="transaction_number : VARCHAR(50) NOT NULL" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=11;align=left;spacingLeft=5;" vertex="1" parent="1">
+          <mxGeometry x="480" y="510" width="250" height="25" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="txn-attr1" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="450" y="540" width="30" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="txn-type" value="transaction_type : VARCHAR(20) NOT NULL" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=11;align=left;spacingLeft=5;" vertex="1" parent="1">
+          <mxGeometry x="480" y="540" width="250" height="25" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="txn-attr2" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="450" y="570" width="30" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="txn-amount" value="transaction_amount : DECIMAL(19,2) NOT NULL" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=11;align=left;spacingLeft=5;" vertex="1" parent="1">
+          <mxGeometry x="480" y="570" width="250" height="25" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="txn-attr3" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="450" y="600" width="30" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="txn-time" value="transaction_time : TIME" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=11;align=left;spacingLeft=5;" vertex="1" parent="1">
+          <mxGeometry x="480" y="600" width="250" height="25" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="txn-attr4" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="450" y="630" width="30" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="txn-date" value="transaction_date : DATE" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=11;align=left;spacingLeft=5;" vertex="1" parent="1">
+          <mxGeometry x="480" y="630" width="250" height="25" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="txn-attr5" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="450" y="660" width="30" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="txn-from" value="from_account : VARCHAR(50)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=11;align=left;spacingLeft=5;" vertex="1" parent="1">
+          <mxGeometry x="480" y="660" width="250" height="25" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="txn-attr6" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="450" y="690" width="30" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="txn-to" value="to_account : VARCHAR(50)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=11;align=left;spacingLeft=5;" vertex="1" parent="1">
+          <mxGeometry x="480" y="690" width="250" height="25" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="txn-fk" value="FK" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=10;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="450" y="720" width="30" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="txn-userid" value="user_id : BIGINT NOT NULL" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=11;align=left;spacingLeft=5;" vertex="1" parent="1">
+          <mxGeometry x="480" y="720" width="250" height="25" as="geometry" />
+        </mxCell>
+        
+        <!-- Indexes for Transactions -->
+        <mxCell id="txn-indexes" value="Indexes:&#xa;- PRIMARY KEY (id)&#xa;- UNIQUE INDEX (transaction_number)&#xa;- FOREIGN KEY (user_id) REFERENCES users(id)&#xa;- INDEX (transaction_date)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=9;align=left;spacingLeft=5;verticalAlign=top;spacingTop=3;" vertex="1" parent="1">
+          <mxGeometry x="450" y="755" width="280" height="55" as="geometry" />
+        </mxCell>
+        
+        <!-- Relationship Lines -->
+        <!-- Users to Checking (1:0..1) -->
+        <mxCell id="rel-users-checking" value="" style="endArrow=none;html=1;rounded=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeWidth=2;strokeColor=#82b366;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="360" y="240" as="sourcePoint" />
+            <mxPoint x="440" y="240" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="rel-users-checking-1" value="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=12;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="365" y="220" width="20" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="rel-users-checking-01" value="0..1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=12;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="410" y="220" width="30" height="20" as="geometry" />
+        </mxCell>
+        
+        <!-- Users to Savings (1:0..1) -->
+        <mxCell id="rel-users-savings" value="" style="endArrow=none;html=1;rounded=0;strokeWidth=2;strokeColor=#9673a6;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="220" y="380" as="sourcePoint" />
+            <mxPoint x="220" y="440" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="rel-users-savings-1" value="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=12;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="225" y="385" width="20" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="rel-users-savings-01" value="0..1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=12;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="225" y="415" width="30" height="20" as="geometry" />
+        </mxCell>
+        
+        <!-- Users to Transactions (1:N) -->
+        <mxCell id="rel-users-txn" value="" style="endArrow=none;html=1;rounded=0;strokeWidth=2;strokeColor=#d79b00;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="360" y="320" as="sourcePoint" />
+            <mxPoint x="440" y="600" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="400" y="320" />
+              <mxPoint x="400" y="600" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="rel-users-txn-1" value="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=12;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="365" y="300" width="20" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="rel-users-txn-n" value="0..N" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=12;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="405" y="580" width="30" height="20" as="geometry" />
+        </mxCell>
+        
+        <!-- Legend -->
+        <mxCell id="legend" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="800" y="100" width="280" height="200" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-title" value="Legend" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=14;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="900" y="105" width="80" height="20" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="legend-pk" value="PK" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=10;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="815" y="135" width="30" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-pk-text" value="Primary Key" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="855" y="135" width="100" height="20" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="legend-fk" value="FK" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=10;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="815" y="165" width="30" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-fk-text" value="Foreign Key" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="855" y="165" width="100" height="20" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="legend-uk" value="UK" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=10;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="815" y="195" width="30" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-uk-text" value="Unique Key" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="855" y="195" width="100" height="20" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="legend-rel1" value="1 ---- 0..1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="815" y="225" width="70" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-rel1-text" value="One-to-Zero-or-One" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="890" y="225" width="130" height="20" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="legend-reln" value="1 ---- 0..N" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="815" y="255" width="70" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-reln-text" value="One-to-Many" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="890" y="255" width="130" height="20" as="geometry" />
+        </mxCell>
+        
+        <!-- Transaction Types Note -->
+        <mxCell id="txn-types-note" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="800" y="320" width="280" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="txn-types-title" value="Transaction Types" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=12;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="880" y="325" width="120" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="txn-type-deposit" value="DEPOSIT - Adding funds to account" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="815" y="350" width="250" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="txn-type-withdraw" value="WITHDRAW - Removing funds from account" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="815" y="370" width="250" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="txn-type-transfer" value="TRANSFER - Moving funds between accounts" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="815" y="390" width="250" height="20" as="geometry" />
+        </mxCell>
+        
+        <!-- Database Info -->
+        <mxCell id="db-info" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="800" y="440" width="280" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="db-info-title" value="Database: PostgreSQL" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=12;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="870" y="445" width="140" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="db-info-name" value="Database Name: banking_db" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="815" y="470" width="200" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="db-info-port" value="Port: 5432" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="815" y="490" width="200" height="20" as="geometry" />
+        </mxCell>
+        
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
