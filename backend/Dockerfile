@@ -6,6 +6,7 @@ COPY gradle gradle
 COPY gradlew .
 COPY build.gradle .
 COPY settings.gradle .
+COPY config config
 COPY src src
 
 RUN chmod +x gradlew
