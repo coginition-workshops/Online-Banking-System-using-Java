@@ -4,9 +4,10 @@
 *******************************************************************************/
 package com.mishra;
 
-import java.lang.*; //including Java packages used by this program
-import java.sql.*;
-import com.mishra.*;
+import java.sql.Connection;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
 
 public class SavingAccount
 {   //Instance Variables
