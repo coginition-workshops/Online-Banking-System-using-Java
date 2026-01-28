@@ -1,0 +1,7 @@
+./OpenBankAccount.jsp
+./Deposit.jsp
+./Withdraw.jsp
+./Transfer.jsp
+./AccountOverview.jsp
+./SignUp.jsp
+./afterlogin.jsp

@@ -1,0 +1,5 @@
+./SignUp.html
+./index.html
+./Logo.html
+./login.html
+./Display.html
