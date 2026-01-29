@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.onlinebanking.service.UserServiceTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-01-29T06:46:49" hostname="devin-box" time="0.19">
+  <properties/>
+  <testcase name="login_WithValidCredentials_ShouldReturnToken()" classname="com.onlinebanking.service.UserServiceTest" time="0.163"/>
+  <testcase name="register_WithExistingUsername_ShouldThrowDuplicateResourceException()" classname="com.onlinebanking.service.UserServiceTest" time="0.005"/>
+  <testcase name="changePassword_WithInvalidCurrentPassword_ShouldReturnFalse()" classname="com.onlinebanking.service.UserServiceTest" time="0.004"/>
+  <testcase name="findByUsername_WithExistingUser_ShouldReturnUser()" classname="com.onlinebanking.service.UserServiceTest" time="0.003"/>
+  <testcase name="findByUsername_WithNonExistingUser_ShouldThrowResourceNotFoundException()" classname="com.onlinebanking.service.UserServiceTest" time="0.003"/>
+  <testcase name="changePassword_WithValidCurrentPassword_ShouldUpdatePassword()" classname="com.onlinebanking.service.UserServiceTest" time="0.003"/>
+  <testcase name="register_WithValidRequest_ShouldCreateUserAndReturnToken()" classname="com.onlinebanking.service.UserServiceTest" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
