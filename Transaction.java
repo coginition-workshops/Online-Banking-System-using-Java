@@ -49,16 +49,16 @@ public class Transaction
 						    if (done) {
 						        DBConnection ToDB = new DBConnection(); //Have a connection to the DB
 						        Connection DBConn = ToDB.openConn();
-						        Statement Stmt = DBConn.createStatement();
-						        String SQL_Command;
+						        PreparedStatement checkStmt = DBConn.prepareStatement("SELECT TransactionNumber FROM Transactions WHERE TransactionNumber = ?");
 						        while(done) {
 									Random rand = new Random();
 									int n = rand.nextInt(9999) + 1000;
 									TransactionNumber = Integer.toString(n);
-						        	SQL_Command = "SELECT TransactionNumber FROM Transactions WHERE TransactionNumber ='"+TransactionNumber+"'"; //SQL query command
-						        	ResultSet Rslt = Stmt.executeQuery(SQL_Command); //Inquire if the username exsits.
+						        	checkStmt.setString(1, TransactionNumber);
+						        	ResultSet Rslt = checkStmt.executeQuery(); //Inquire if the username exsits.
 						        	done = Rslt.next();
 								}
+								checkStmt.close();
 						        if (!done) {
 									LocalTime nowTime = java.time.LocalTime.now();
 									LocalDate nowDate = java.time.LocalDate.now();
@@ -67,11 +67,18 @@ public class Transaction
 									TransactionTime = nowTime.format(formatterTime);
 									TransactionDate = nowDate.format(formatterDate);
 									//TransactionType = "Deposit";
-								    SQL_Command = "INSERT INTO Transactions(TransactionNumber, TransactionType, TransactionAmount, TransactionTime, TransactionDate, FromAccount, ToAccount, CustomerID)"+
-								                  " VALUES ('"+TransactionNumber+"','"+TransactionType+"','"+Amount+"','"+TransactionTime+"', '"+TransactionDate+"', '"+FromAccount+"', '"+ToAccount+"', '"+CustomerID+"')"; //Save the username, password and Name
-								    Stmt.executeUpdate(SQL_Command);
+								    PreparedStatement insertStmt = DBConn.prepareStatement("INSERT INTO Transactions(TransactionNumber, TransactionType, TransactionAmount, TransactionTime, TransactionDate, FromAccount, ToAccount, CustomerID) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
+								    insertStmt.setString(1, TransactionNumber);
+								    insertStmt.setString(2, TransactionType);
+								    insertStmt.setFloat(3, Amount);
+								    insertStmt.setString(4, TransactionTime);
+								    insertStmt.setString(5, TransactionDate);
+								    insertStmt.setString(6, FromAccount);
+								    insertStmt.setString(7, ToAccount);
+								    insertStmt.setString(8, CustomerID);
+								    insertStmt.executeUpdate();
+								    insertStmt.close();
 							    }
-							    Stmt.close();
 							    ToDB.closeConn();
 							}
 						}
@@ -100,9 +107,10 @@ public class Transaction
 							done = !Startdate.equals("") && !Enddate.equals("");
 					        DBConnection ToDB = new DBConnection(); //Have a connection to the DB
 					        Connection DBConn = ToDB.openConn();
-					        Statement Stmt = DBConn.createStatement();
-					        String SQL_Command = "SELECT * FROM Transactions WHERE TransactionDate BETWEEN '"+Startdate+ "' AND '"+Enddate+ "'"; //SQL query command
-					        ResultSet Rslt = Stmt.executeQuery(SQL_Command);
+					        PreparedStatement pstmt = DBConn.prepareStatement("SELECT * FROM Transactions WHERE TransactionDate BETWEEN ? AND ?");
+					        pstmt.setString(1, Startdate);
+					        pstmt.setString(2, Enddate);
+					        ResultSet Rslt = pstmt.executeQuery();
 					        while (Rslt.next()) {
 								Vector Column_Names = new Vector();
 
@@ -122,6 +130,8 @@ public class Transaction
 									Column_Names.add(6, ToAcc);
 									TransStore.add(Column_Names);
 							}
+							pstmt.close();
+							ToDB.closeConn();
 						}
 					    catch(SQLException e)
 					    {

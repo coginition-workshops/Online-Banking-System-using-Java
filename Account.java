@@ -31,15 +31,19 @@ public class Account
 		    if (done) {
 		        DBConnection ToDB = new DBConnection(); //Have a connection to the DB
 		        Connection DBConn = ToDB.openConn();
-		        Statement Stmt = DBConn.createStatement();
-		        String SQL_Command = "SELECT Username FROM Account WHERE Username ='"+Username+"'"; //SQL query command
-		        ResultSet Rslt = Stmt.executeQuery(SQL_Command); //Inquire if the username exsits.
+		        PreparedStatement pstmt = DBConn.prepareStatement("SELECT Username FROM Account WHERE Username = ?");
+		        pstmt.setString(1, Username);
+		        ResultSet Rslt = pstmt.executeQuery(); //Inquire if the username exsits.
 		        done = done && !Rslt.next();
+		        pstmt.close();
 		        if (done) {
-				    SQL_Command = "INSERT INTO Account(Username, Password, Name) VALUES ('"+Username+ "','"+Password+"','"+Name+"')"; //Save the username, password and Name
-				    Stmt.executeUpdate(SQL_Command);
+				    PreparedStatement insertStmt = DBConn.prepareStatement("INSERT INTO Account(Username, Password, Name) VALUES (?, ?, ?)");
+				    insertStmt.setString(1, Username);
+				    insertStmt.setString(2, Password);
+				    insertStmt.setString(3, Name);
+				    insertStmt.executeUpdate();
+				    insertStmt.close();
 			    }
-			    Stmt.close();
 			    ToDB.closeConn();
 			}
 		}
@@ -70,15 +74,16 @@ public class Account
 		    {
 		        DBConnection ToDB = new DBConnection(); //Have a connection to the DB
 		        Connection DBConn = ToDB.openConn();
-		        Statement Stmt = DBConn.createStatement();
-		        String SQL_Command = "SELECT Name FROM Account WHERE Username ='"+Username+ "'AND Password ='"+Password+"'"; //SQL query command
-		        ResultSet Rslt = Stmt.executeQuery(SQL_Command); //Inquire if the username and password exsits.
+		        PreparedStatement pstmt = DBConn.prepareStatement("SELECT Name FROM Account WHERE Username = ? AND Password = ?");
+		        pstmt.setString(1, Username);
+		        pstmt.setString(2, Password);
+		        ResultSet Rslt = pstmt.executeQuery(); //Inquire if the username and password exsits.
 		        done = done && Rslt.next();
 		        if (done)
 		        {
 				     Name=Rslt.getString(1);
 			    }
-			    Stmt.close();
+			    pstmt.close();
 			    ToDB.closeConn();
 			}
 
@@ -107,13 +112,17 @@ public class Account
 		try {		//20
 		        DBConnection ToDB = new DBConnection(); //Have a connection to the DB
 		        Connection DBConn = ToDB.openConn();
-		        Statement Stmt = DBConn.createStatement();
-		        String SQL_Command = "SELECT * FROM Account WHERE Username ='"+Username+ "'AND Password ='"+Password+"'"; //SQL query command
-		        ResultSet Rslt = Stmt.executeQuery(SQL_Command); //Inquire if the username exsits.
+		        PreparedStatement pstmt = DBConn.prepareStatement("SELECT * FROM Account WHERE Username = ? AND Password = ?");
+		        pstmt.setString(1, Username);
+		        pstmt.setString(2, Password);
+		        ResultSet Rslt = pstmt.executeQuery(); //Inquire if the username exsits.
 		        if (Rslt.next()) {
-				    SQL_Command = "UPDATE Account SET Password='"+NewPassword+"' WHERE Username ='"+Username+"'"; //Save the username, password and Name
-				    Stmt.executeUpdate(SQL_Command);
-			        Stmt.close();
+				    pstmt.close();
+				    PreparedStatement updateStmt = DBConn.prepareStatement("UPDATE Account SET Password = ? WHERE Username = ?");
+				    updateStmt.setString(1, NewPassword);
+				    updateStmt.setString(2, Username);
+				    updateStmt.executeUpdate();
+				    updateStmt.close();
 			        ToDB.closeConn();
                     done=true;
 				}

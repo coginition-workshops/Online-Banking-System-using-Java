@@ -36,16 +36,20 @@ public class CheckingAccount
 				    if (!done) {
 				        DBConnection ToDB = new DBConnection(); //Have a connection to the DB
 				        Connection DBConn = ToDB.openConn();
-				        Statement Stmt = DBConn.createStatement();
-				        String SQL_Command = "SELECT CheckingAccountNumber FROM CheckingAccount WHERE CheckingAccountNumber ='"+CheckingAccountNumber+"'"; //SQL query command
-				        ResultSet Rslt = Stmt.executeQuery(SQL_Command); //Inquire if the username exsits.
+				        PreparedStatement pstmt = DBConn.prepareStatement("SELECT CheckingAccountNumber FROM CheckingAccount WHERE CheckingAccountNumber = ?");
+				        pstmt.setString(1, CheckingAccountNumber);
+				        ResultSet Rslt = pstmt.executeQuery(); //Inquire if the username exsits.
 				        done = !Rslt.next();
+				        pstmt.close();
 				        if (done) {
-						    SQL_Command = "INSERT INTO CheckingAccount(CheckingAccountNumber, CustomerName, Balance, CustomerID)"+
-						                  " VALUES ('"+CheckingAccountNumber+"','"+CustomerName+"',"+Amount+", '"+CustomerID+"')"; //Save the username, password and Name
-						    Stmt.executeUpdate(SQL_Command);
+						    PreparedStatement insertStmt = DBConn.prepareStatement("INSERT INTO CheckingAccount(CheckingAccountNumber, CustomerName, Balance, CustomerID) VALUES (?, ?, ?, ?)");
+						    insertStmt.setString(1, CheckingAccountNumber);
+						    insertStmt.setString(2, CustomerName);
+						    insertStmt.setFloat(3, Amount);
+						    insertStmt.setString(4, CustomerID);
+						    insertStmt.executeUpdate();
+						    insertStmt.close();
 					    }
-					    Stmt.close();
 					    ToDB.closeConn();
 					}
 				}
@@ -71,15 +75,15 @@ public class CheckingAccount
 			try {
 			        DBConnection ToDB = new DBConnection(); //Have a connection to the DB
 			        Connection DBConn = ToDB.openConn();
-			        Statement Stmt = DBConn.createStatement();
-			        String SQL_Command = "SELECT CheckingAccountNumber FROM CheckingAccount WHERE CustomerID ='"+C_ID+"'";
-			        ResultSet Rslt = Stmt.executeQuery(SQL_Command);
+			        PreparedStatement pstmt = DBConn.prepareStatement("SELECT CheckingAccountNumber FROM CheckingAccount WHERE CustomerID = ?");
+			        pstmt.setString(1, C_ID);
+			        ResultSet Rslt = pstmt.executeQuery();
 
 			        while (Rslt.next()) {
 					CheckingAccountNumber = Rslt.getString("CheckingAccountNumber");
 
 				    }
-				    Stmt.close();
+				    pstmt.close();
 				    ToDB.closeConn();
 			}
 		    catch(java.sql.SQLException e)
@@ -99,14 +103,14 @@ public class CheckingAccount
 		try {
 		        DBConnection ToDB = new DBConnection(); //Have a connection to the DB
 		        Connection DBConn = ToDB.openConn();
-		        Statement Stmt = DBConn.createStatement();
-		        String SQL_Command = "SELECT Balance FROM CheckingAccount WHERE CheckingAccountNumber ='"+CheckingAccountNumber+"'"; //SQL query command for Balance
-		        ResultSet Rslt = Stmt.executeQuery(SQL_Command);
+		        PreparedStatement pstmt = DBConn.prepareStatement("SELECT Balance FROM CheckingAccount WHERE CheckingAccountNumber = ?");
+		        pstmt.setString(1, CheckingAccountNumber);
+		        ResultSet Rslt = pstmt.executeQuery();
 
 		        while (Rslt.next()) {
 					Balance = Rslt.getFloat(1);
 			    }
-			    Stmt.close();
+			    pstmt.close();
 			    ToDB.closeConn();
 		}
 	    catch(java.sql.SQLException e)
@@ -132,14 +136,14 @@ public class CheckingAccount
 		try {
 		        DBConnection ToDB = new DBConnection(); //Have a connection to the DB
 		        Connection DBConn = ToDB.openConn();
-		        Statement Stmt = DBConn.createStatement();
-		        String SQL_Command = "SELECT Balance FROM CheckingAccount WHERE CheckingAccountNumber ='"+ChkAcctNumber+"'"; //SQL query command for Balance
-		        ResultSet Rslt = Stmt.executeQuery(SQL_Command);
+		        PreparedStatement pstmt = DBConn.prepareStatement("SELECT Balance FROM CheckingAccount WHERE CheckingAccountNumber = ?");
+		        pstmt.setString(1, ChkAcctNumber);
+		        ResultSet Rslt = pstmt.executeQuery();
 
 		        while (Rslt.next()) {
 					Balance = Rslt.getFloat(1);
 			    }
-			    Stmt.close();
+			    pstmt.close();
 			    ToDB.closeConn();
 		}
 	    catch(java.sql.SQLException e)
@@ -169,19 +173,21 @@ public class CheckingAccount
 				if(done){
 					DBConnection DBconn = new DBConnection();
 					Connection conn = DBconn.openConn();
-					Statement stat = conn.createStatement();
-					String SQL_Command = "SELECT Balance FROM CheckingAccount WHERE CheckingAccountNumber = '"+CheckingAccountNumber+"' AND CustomerID ='"+C_ID+"'";
-					System.out.println(SQL_Command);
-					ResultSet reslt = stat.executeQuery(SQL_Command);
+					PreparedStatement pstmt = conn.prepareStatement("SELECT Balance FROM CheckingAccount WHERE CheckingAccountNumber = ? AND CustomerID = ?");
+					pstmt.setString(1, CheckingAccountNumber);
+					pstmt.setString(2, C_ID);
+					ResultSet reslt = pstmt.executeQuery();
 
 					while (reslt.next()) {
 						 Balance = reslt.getFloat(1);
 						}
 					Balance = Balance + Amount;
-					SQL_Command = "UPDATE CheckingAccount SET Balance = '" + Balance + "' WHERE CheckingAccountNumber = '"+CheckingAccountNumber+"'";
-					System.out.println(SQL_Command);
-					stat.executeUpdate(SQL_Command);
-					stat.close();
+					pstmt.close();
+					PreparedStatement updateStmt = conn.prepareStatement("UPDATE CheckingAccount SET Balance = ? WHERE CheckingAccountNumber = ?");
+					updateStmt.setFloat(1, Balance);
+					updateStmt.setString(2, CheckingAccountNumber);
+					updateStmt.executeUpdate();
+					updateStmt.close();
 					DBconn.closeConn();
 					}
 				}
@@ -212,19 +218,21 @@ public class CheckingAccount
 				if(done){
 					DBConnection DBconn = new DBConnection();
 					Connection Conn = DBconn.openConn();
-					Statement Stat = Conn.createStatement();
-					String SQL_Command = "SELECT Balance FROM CheckingAccount WHERE CheckingAccountNumber = '"+CheckingAccountNumber+"' AND CustomerID= '"+C_ID+"' ";
-					System.out.println(SQL_Command);
-					ResultSet rslt = Stat.executeQuery(SQL_Command);
+					PreparedStatement pstmt = Conn.prepareStatement("SELECT Balance FROM CheckingAccount WHERE CheckingAccountNumber = ? AND CustomerID = ?");
+					pstmt.setString(1, CheckingAccountNumber);
+					pstmt.setString(2, C_ID);
+					ResultSet rslt = pstmt.executeQuery();
 					while (rslt.next()) {
 						 Balance = rslt.getFloat(1);
 					}
 					if (Balance>=Amount) {
 						Balance = Balance - Amount;
-						SQL_Command = "UPDATE CheckingAccount SET Balance = '"+Balance+"' WHERE  CheckingAccountNumber = '"+CheckingAccountNumber+"'";
-						System.out.println(SQL_Command);
-						Stat.executeUpdate(SQL_Command);
-						Stat.close();
+						pstmt.close();
+						PreparedStatement updateStmt = Conn.prepareStatement("UPDATE CheckingAccount SET Balance = ? WHERE CheckingAccountNumber = ?");
+						updateStmt.setFloat(1, Balance);
+						updateStmt.setString(2, CheckingAccountNumber);
+						updateStmt.executeUpdate();
+						updateStmt.close();
 						DBconn.closeConn();
 
 					}
