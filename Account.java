@@ -38,8 +38,9 @@ public class Account
 			return false;
 		}
 
-		DBConnection ToDB = null;
-		Statement Stmt = null;
+	DBConnection ToDB = null;
+		PreparedStatement checkStmt = null;
+		PreparedStatement insertStmt = null;
 		ResultSet Rslt = null;
 
 		try {
@@ -50,16 +51,19 @@ public class Account
 				return false;
 			}
 
-			Stmt = DBConn.createStatement();
-			String SQL_Command = "SELECT Username FROM Account WHERE Username ='"+Username+"'";
-			Rslt = Stmt.executeQuery(SQL_Command);
+			checkStmt = DBConn.prepareStatement("SELECT Username FROM Account WHERE Username = ?");
+			checkStmt.setString(1, Username);
+			Rslt = checkStmt.executeQuery();
 			
 			if (Rslt.next()) {
 				lastError = "Username already exists";
 				done = false;
 			} else {
-				SQL_Command = "INSERT INTO Account(Username, Password, Name) VALUES ('"+Username+ "','"+Password+"','"+Name+"')";
-				Stmt.executeUpdate(SQL_Command);
+				insertStmt = DBConn.prepareStatement("INSERT INTO Account(Username, Password, Name) VALUES (?, ?, ?)");
+				insertStmt.setString(1, Username);
+				insertStmt.setString(2, Password);
+				insertStmt.setString(3, Name);
+				insertStmt.executeUpdate();
 				done = true;
 			}
 		}
@@ -76,7 +80,8 @@ public class Account
 		}
 		finally {
 			DBConnection.closeQuietly(Rslt);
-			DBConnection.closeQuietly(Stmt);
+			DBConnection.closeQuietly(checkStmt);
+			DBConnection.closeQuietly(insertStmt);
 			if (ToDB != null) {
 				ToDB.closeConn();
 			}
@@ -91,7 +96,7 @@ public class Account
 		}
 
 		DBConnection ToDB = null;
-		Statement Stmt = null;
+		PreparedStatement pstmt = null;
 		ResultSet Rslt = null;
 		String resultName = "";
 
@@ -103,9 +108,10 @@ public class Account
 				return "";
 			}
 
-			Stmt = DBConn.createStatement();
-			String SQL_Command = "SELECT Name FROM Account WHERE Username ='"+Username+ "' AND Password ='"+Password+"'";
-			Rslt = Stmt.executeQuery(SQL_Command);
+			pstmt = DBConn.prepareStatement("SELECT Name FROM Account WHERE Username = ? AND Password = ?");
+			pstmt.setString(1, Username);
+			pstmt.setString(2, Password);
+			Rslt = pstmt.executeQuery();
 			
 			if (Rslt.next()) {
 				resultName = Rslt.getString(1);
@@ -129,7 +135,7 @@ public class Account
 		}
 		finally {
 			DBConnection.closeQuietly(Rslt);
-			DBConnection.closeQuietly(Stmt);
+			DBConnection.closeQuietly(pstmt);
 			if (ToDB != null) {
 				ToDB.closeConn();
 			}
@@ -144,7 +150,8 @@ public class Account
 		}
 
 		DBConnection ToDB = null;
-		Statement Stmt = null;
+		PreparedStatement checkStmt = null;
+		PreparedStatement updateStmt = null;
 		ResultSet Rslt = null;
 		boolean done = false;
 
@@ -156,13 +163,16 @@ public class Account
 				return false;
 			}
 
-			Stmt = DBConn.createStatement();
-			String SQL_Command = "SELECT * FROM Account WHERE Username ='"+Username+ "' AND Password ='"+Password+"'";
-			Rslt = Stmt.executeQuery(SQL_Command);
+			checkStmt = DBConn.prepareStatement("SELECT * FROM Account WHERE Username = ? AND Password = ?");
+			checkStmt.setString(1, Username);
+			checkStmt.setString(2, Password);
+			Rslt = checkStmt.executeQuery();
 			
 			if (Rslt.next()) {
-				SQL_Command = "UPDATE Account SET Password='"+NewPassword+"' WHERE Username ='"+Username+"'";
-				Stmt.executeUpdate(SQL_Command);
+				updateStmt = DBConn.prepareStatement("UPDATE Account SET Password = ? WHERE Username = ?");
+				updateStmt.setString(1, NewPassword);
+				updateStmt.setString(2, Username);
+				updateStmt.executeUpdate();
 				done = true;
 			} else {
 				lastError = "Current password is incorrect";
@@ -181,7 +191,8 @@ public class Account
 		}
 		finally {
 			DBConnection.closeQuietly(Rslt);
-			DBConnection.closeQuietly(Stmt);
+			DBConnection.closeQuietly(checkStmt);
+			DBConnection.closeQuietly(updateStmt);
 			if (ToDB != null) {
 				ToDB.closeConn();
 			}

@@ -19,6 +19,7 @@ public class Transaction
 	private Vector TransStore = new Vector();
 	private String lastError;
 	private static final int MAX_TRANSACTION_NUMBER_ATTEMPTS = 10;
+	private static final Random RANDOM = new Random();
 
 	public Transaction(String AccountType, String Cust_ID, String Amt) {
 		ToAccount = AccountType != null ? AccountType : "";
@@ -65,7 +66,8 @@ public class Transaction
 		}
 
 		DBConnection ToDB = null;
-		Statement Stmt = null;
+		PreparedStatement checkStmt = null;
+		PreparedStatement insertStmt = null;
 		ResultSet Rslt = null;
 
 		try {
@@ -76,17 +78,15 @@ public class Transaction
 				return null;
 			}
 
-			Stmt = DBConn.createStatement();
-			String SQL_Command;
+			checkStmt = DBConn.prepareStatement("SELECT TransactionNumber FROM Transactions WHERE TransactionNumber = ?");
 			
 			int attempts = 0;
 			boolean transactionNumberExists = true;
 			while (transactionNumberExists && attempts < MAX_TRANSACTION_NUMBER_ATTEMPTS) {
-				Random rand = new Random();
-				int n = rand.nextInt(9999) + 1000;
+				int n = RANDOM.nextInt(9999) + 1000;
 				TransactionNumber = Integer.toString(n);
-				SQL_Command = "SELECT TransactionNumber FROM Transactions WHERE TransactionNumber ='"+TransactionNumber+"'";
-				Rslt = Stmt.executeQuery(SQL_Command);
+				checkStmt.setString(1, TransactionNumber);
+				Rslt = checkStmt.executeQuery();
 				transactionNumberExists = Rslt.next();
 				DBConnection.closeQuietly(Rslt);
 				Rslt = null;
@@ -105,9 +105,16 @@ public class Transaction
 			TransactionTime = nowTime.format(formatterTime);
 			TransactionDate = nowDate.format(formatterDate);
 
-			SQL_Command = "INSERT INTO Transactions(TransactionNumber, TransactionType, TransactionAmount, TransactionTime, TransactionDate, FromAccount, ToAccount, CustomerID)"+
-			              " VALUES ('"+TransactionNumber+"','"+TransactionType+"','"+Amount+"','"+TransactionTime+"', '"+TransactionDate+"', '"+FromAccount+"', '"+ToAccount+"', '"+CustomerID+"')";
-			Stmt.executeUpdate(SQL_Command);
+			insertStmt = DBConn.prepareStatement("INSERT INTO Transactions(TransactionNumber, TransactionType, TransactionAmount, TransactionTime, TransactionDate, FromAccount, ToAccount, CustomerID) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
+			insertStmt.setString(1, TransactionNumber);
+			insertStmt.setString(2, TransactionType);
+			insertStmt.setFloat(3, Amount);
+			insertStmt.setString(4, TransactionTime);
+			insertStmt.setString(5, TransactionDate);
+			insertStmt.setString(6, FromAccount);
+			insertStmt.setString(7, ToAccount);
+			insertStmt.setString(8, CustomerID);
+			insertStmt.executeUpdate();
 		}
 		catch(SQLException e) {
 			lastError = "Database error while recording transaction: " + e.getMessage();
@@ -122,7 +129,8 @@ public class Transaction
 		}
 		finally {
 			DBConnection.closeQuietly(Rslt);
-			DBConnection.closeQuietly(Stmt);
+			DBConnection.closeQuietly(checkStmt);
+			DBConnection.closeQuietly(insertStmt);
 			if (ToDB != null) {
 				ToDB.closeConn();
 			}
@@ -137,7 +145,7 @@ public class Transaction
 		}
 
 		DBConnection ToDB = null;
-		Statement Stmt = null;
+		PreparedStatement pstmt = null;
 		ResultSet Rslt = null;
 
 		try {
@@ -148,9 +156,10 @@ public class Transaction
 				return TransStore;
 			}
 
-			Stmt = DBConn.createStatement();
-			String SQL_Command = "SELECT * FROM Transactions WHERE TransactionDate BETWEEN '"+Startdate+ "' AND '"+Enddate+ "'";
-			Rslt = Stmt.executeQuery(SQL_Command);
+			pstmt = DBConn.prepareStatement("SELECT * FROM Transactions WHERE TransactionDate BETWEEN ? AND ?");
+			pstmt.setString(1, Startdate);
+			pstmt.setString(2, Enddate);
+			Rslt = pstmt.executeQuery();
 			
 			while (Rslt.next()) {
 				Vector Column_Names = new Vector();
@@ -183,7 +192,7 @@ public class Transaction
 		}
 		finally {
 			DBConnection.closeQuietly(Rslt);
-			DBConnection.closeQuietly(Stmt);
+			DBConnection.closeQuietly(pstmt);
 			if (ToDB != null) {
 				ToDB.closeConn();
 			}

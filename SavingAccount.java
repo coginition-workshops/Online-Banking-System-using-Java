@@ -50,7 +50,8 @@ public class SavingAccount
 		}
 
 		DBConnection ToDB = null;
-		Statement Stmt = null;
+		PreparedStatement checkStmt = null;
+		PreparedStatement insertStmt = null;
 		ResultSet Rslt = null;
 		boolean done = false;
 
@@ -62,17 +63,20 @@ public class SavingAccount
 				return false;
 			}
 
-			Stmt = DBConn.createStatement();
-			String SQL_Command = "SELECT SavingAccountNumber FROM SavingAccount WHERE SavingAccountNumber ='"+SavingAccountNumber+"'";
-			Rslt = Stmt.executeQuery(SQL_Command);
+			checkStmt = DBConn.prepareStatement("SELECT SavingAccountNumber FROM SavingAccount WHERE SavingAccountNumber = ?");
+			checkStmt.setString(1, SavingAccountNumber);
+			Rslt = checkStmt.executeQuery();
 			
 			if (Rslt.next()) {
 				lastError = "Account number already exists";
 				done = false;
 			} else {
-				SQL_Command = "INSERT INTO SavingAccount(SavingAccountNumber, CustomerName, Balance, CustomerID)"+
-				              " VALUES ('"+SavingAccountNumber+"','"+CustomerName+"',"+Amount+", '"+CustomerID+"')";
-				Stmt.executeUpdate(SQL_Command);
+				insertStmt = DBConn.prepareStatement("INSERT INTO SavingAccount(SavingAccountNumber, CustomerName, Balance, CustomerID) VALUES (?, ?, ?, ?)");
+				insertStmt.setString(1, SavingAccountNumber);
+				insertStmt.setString(2, CustomerName);
+				insertStmt.setFloat(3, Amount);
+				insertStmt.setString(4, CustomerID);
+				insertStmt.executeUpdate();
 				done = true;
 			}
 		}
@@ -89,7 +93,8 @@ public class SavingAccount
 		}
 		finally {
 			DBConnection.closeQuietly(Rslt);
-			DBConnection.closeQuietly(Stmt);
+			DBConnection.closeQuietly(checkStmt);
+			DBConnection.closeQuietly(insertStmt);
 			if (ToDB != null) {
 				ToDB.closeConn();
 			}
@@ -104,7 +109,7 @@ public class SavingAccount
 		}
 
 		DBConnection ToDB = null;
-		Statement Stmt = null;
+		PreparedStatement pstmt = null;
 		ResultSet Rslt = null;
 		String accountNumber = "";
 
@@ -116,9 +121,9 @@ public class SavingAccount
 				return "";
 			}
 
-			Stmt = DBConn.createStatement();
-			String SQL_Command = "SELECT SavingAccountNumber FROM SavingAccount WHERE CustomerID ='"+C_ID+"'";
-			Rslt = Stmt.executeQuery(SQL_Command);
+			pstmt = DBConn.prepareStatement("SELECT SavingAccountNumber FROM SavingAccount WHERE CustomerID = ?");
+			pstmt.setString(1, C_ID);
+			Rslt = pstmt.executeQuery();
 
 			if (Rslt.next()) {
 				accountNumber = Rslt.getString("SavingAccountNumber");
@@ -136,7 +141,7 @@ public class SavingAccount
 		}
 		finally {
 			DBConnection.closeQuietly(Rslt);
-			DBConnection.closeQuietly(Stmt);
+			DBConnection.closeQuietly(pstmt);
 			if (ToDB != null) {
 				ToDB.closeConn();
 			}
@@ -151,7 +156,7 @@ public class SavingAccount
 		}
 
 		DBConnection ToDB = null;
-		Statement Stmt = null;
+		PreparedStatement pstmt = null;
 		ResultSet Rslt = null;
 		float balance = -1;
 
@@ -163,9 +168,9 @@ public class SavingAccount
 				return -1;
 			}
 
-			Stmt = DBConn.createStatement();
-			String SQL_Command = "SELECT Balance FROM SavingAccount WHERE SavingAccountNumber ='"+SavingAccountNumber+"'";
-			Rslt = Stmt.executeQuery(SQL_Command);
+			pstmt = DBConn.prepareStatement("SELECT Balance FROM SavingAccount WHERE SavingAccountNumber = ?");
+			pstmt.setString(1, SavingAccountNumber);
+			Rslt = pstmt.executeQuery();
 
 			if (Rslt.next()) {
 				balance = Rslt.getFloat(1);
@@ -185,7 +190,7 @@ public class SavingAccount
 		}
 		finally {
 			DBConnection.closeQuietly(Rslt);
-			DBConnection.closeQuietly(Stmt);
+			DBConnection.closeQuietly(pstmt);
 			if (ToDB != null) {
 				ToDB.closeConn();
 			}
@@ -200,7 +205,7 @@ public class SavingAccount
 		}
 
 		DBConnection ToDB = null;
-		Statement Stmt = null;
+		PreparedStatement pstmt = null;
 		ResultSet Rslt = null;
 		float balance = -1;
 
@@ -212,9 +217,9 @@ public class SavingAccount
 				return -1;
 			}
 
-			Stmt = DBConn.createStatement();
-			String SQL_Command = "SELECT Balance FROM SavingAccount WHERE SavingAccountNumber ='"+SaveAcctNumber+"'";
-			Rslt = Stmt.executeQuery(SQL_Command);
+			pstmt = DBConn.prepareStatement("SELECT Balance FROM SavingAccount WHERE SavingAccountNumber = ?");
+			pstmt.setString(1, SaveAcctNumber);
+			Rslt = pstmt.executeQuery();
 
 			if (Rslt.next()) {
 				balance = Rslt.getFloat(1);
@@ -234,7 +239,7 @@ public class SavingAccount
 		}
 		finally {
 			DBConnection.closeQuietly(Rslt);
-			DBConnection.closeQuietly(Stmt);
+			DBConnection.closeQuietly(pstmt);
 			if (ToDB != null) {
 				ToDB.closeConn();
 			}
@@ -257,7 +262,8 @@ public class SavingAccount
 		}
 
 		DBConnection DBconn = null;
-		Statement stat = null;
+		PreparedStatement selectStmt = null;
+		PreparedStatement updateStmt = null;
 		ResultSet reslt = null;
 		boolean done = false;
 
@@ -269,15 +275,18 @@ public class SavingAccount
 				return false;
 			}
 
-			stat = conn.createStatement();
-			String SQL_Command = "SELECT Balance FROM SavingAccount WHERE SavingAccountNumber = '"+SavingAccountNumber+"' AND CustomerID ='"+C_ID+"'";
-			reslt = stat.executeQuery(SQL_Command);
+			selectStmt = conn.prepareStatement("SELECT Balance FROM SavingAccount WHERE SavingAccountNumber = ? AND CustomerID = ?");
+			selectStmt.setString(1, SavingAccountNumber);
+			selectStmt.setString(2, C_ID);
+			reslt = selectStmt.executeQuery();
 
 			if (reslt.next()) {
 				Balance = reslt.getFloat(1);
 				Balance = Balance + Amount;
-				SQL_Command = "UPDATE SavingAccount SET Balance = " + Balance + " WHERE SavingAccountNumber = '"+SavingAccountNumber+"'";
-				stat.executeUpdate(SQL_Command);
+				updateStmt = conn.prepareStatement("UPDATE SavingAccount SET Balance = ? WHERE SavingAccountNumber = ?");
+				updateStmt.setFloat(1, Balance);
+				updateStmt.setString(2, SavingAccountNumber);
+				updateStmt.executeUpdate();
 				done = true;
 			} else {
 				lastError = "Account not found or customer ID mismatch";
@@ -296,7 +305,8 @@ public class SavingAccount
 		}
 		finally {
 			DBConnection.closeQuietly(reslt);
-			DBConnection.closeQuietly(stat);
+			DBConnection.closeQuietly(selectStmt);
+			DBConnection.closeQuietly(updateStmt);
 			if (DBconn != null) {
 				DBconn.closeConn();
 			}
@@ -319,7 +329,8 @@ public class SavingAccount
 		}
 
 		DBConnection DBconn = null;
-		Statement Stat = null;
+		PreparedStatement selectStmt = null;
+		PreparedStatement updateStmt = null;
 		ResultSet rslt = null;
 		boolean done = false;
 
@@ -331,16 +342,19 @@ public class SavingAccount
 				return false;
 			}
 
-			Stat = Conn.createStatement();
-			String SQL_Command = "SELECT Balance FROM SavingAccount WHERE SavingAccountNumber = '"+SavingAccountNumber+"' AND CustomerID= '"+C_ID+"'";
-			rslt = Stat.executeQuery(SQL_Command);
+			selectStmt = Conn.prepareStatement("SELECT Balance FROM SavingAccount WHERE SavingAccountNumber = ? AND CustomerID = ?");
+			selectStmt.setString(1, SavingAccountNumber);
+			selectStmt.setString(2, C_ID);
+			rslt = selectStmt.executeQuery();
 			
 			if (rslt.next()) {
 				Balance = rslt.getFloat(1);
 				if (Balance >= Amount) {
 					Balance = Balance - Amount;
-					SQL_Command = "UPDATE SavingAccount SET Balance = "+Balance+" WHERE SavingAccountNumber = '"+SavingAccountNumber+"'";
-					Stat.executeUpdate(SQL_Command);
+					updateStmt = Conn.prepareStatement("UPDATE SavingAccount SET Balance = ? WHERE SavingAccountNumber = ?");
+					updateStmt.setFloat(1, Balance);
+					updateStmt.setString(2, SavingAccountNumber);
+					updateStmt.executeUpdate();
 					done = true;
 				} else {
 					lastError = "Insufficient funds. Available balance: " + Balance;
@@ -363,7 +377,8 @@ public class SavingAccount
 		}
 		finally {
 			DBConnection.closeQuietly(rslt);
-			DBConnection.closeQuietly(Stat);
+			DBConnection.closeQuietly(selectStmt);
+			DBConnection.closeQuietly(updateStmt);
 			if (DBconn != null) {
 				DBconn.closeConn();
 			}

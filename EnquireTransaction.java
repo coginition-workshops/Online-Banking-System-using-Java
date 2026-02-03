@@ -32,7 +32,7 @@ public class EnquireTransaction {
 		}
 
 		DBConnection ToDB = null;
-		Statement stmt = null;
+		PreparedStatement pstmt = null;
 		ResultSet rslt = null;
 
 		try {
@@ -51,9 +51,11 @@ public class EnquireTransaction {
 				return TransInfo;
 			}
 
-			stmt = DBConn.createStatement();
-			String SQL_Command = "SELECT * FROM Transactions WHERE CustomerID = '"+Uname+"' AND TransactionDate BETWEEN '"+StartDate+"' AND '"+EndDate+"'";
-			rslt = stmt.executeQuery(SQL_Command);
+			pstmt = DBConn.prepareStatement("SELECT * FROM Transactions WHERE CustomerID = ? AND TransactionDate BETWEEN ? AND ?");
+			pstmt.setString(1, Uname);
+			pstmt.setString(2, StartDate);
+			pstmt.setString(3, EndDate);
+			rslt = pstmt.executeQuery();
 			ResultSetMetaData rsmd = rslt.getMetaData();
 			
 			while (rslt.next()) {
@@ -71,7 +73,7 @@ public class EnquireTransaction {
 		}
 		finally {
 			DBConnection.closeQuietly(rslt);
-			DBConnection.closeQuietly(stmt);
+			DBConnection.closeQuietly(pstmt);
 			if (ToDB != null) {
 				ToDB.closeConn();
 			}
