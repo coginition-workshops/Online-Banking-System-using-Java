@@ -1,4 +1,50 @@
 # Online-Banking-System-using-Java
+
+A Java web-based banking application developed for CSCI 6810 (Java and the Internet) coursework.
+
+## Requirements
+
+- **Java 21** (LTS) or later
+- **Maven 3.6+** for building
+- **Microsoft SQL Server** for database
+
+## Building the Project
+
+```bash
+mvn clean compile
+```
+
+To create a WAR file for deployment:
+
+```bash
+mvn clean package
+```
+
+The WAR file will be generated in `target/online-banking-system.war`.
+
+## Project Structure
+
+```
+src/
+├── main/
+│   ├── java/
+│   │   ├── com/mishra/          # Business logic classes
+│   │   │   ├── Account.java
+│   │   │   ├── CheckingAccount.java
+│   │   │   ├── SavingAccount.java
+│   │   │   ├── Transaction.java
+│   │   │   ├── DBConnection.java
+│   │   │   └── EnquireTransaction.java
+│   │   ├── LoginServlet.java    # Login servlet
+│   │   └── SignUpServlet.java   # Registration servlet
+│   └── webapp/                  # Web resources (JSP, HTML)
+│       ├── *.jsp
+│       └── *.html
+└── pom.xml                      # Maven build configuration
+```
+
+## Features
+
 This was a project in my Java class where I had to develop an online banking system with the use cases provided by the professor.
 
 Based on the use case, I had to do the following so that a customer can open a checking account and/or a savings account.
