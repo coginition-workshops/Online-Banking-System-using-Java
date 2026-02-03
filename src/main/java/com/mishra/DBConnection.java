@@ -12,20 +12,47 @@ public class DBConnection {
 
     private Connection connection;
     private String URL;
+    private String username;
+    private String password;
+    
+    private static String testUrl = null;
+    private static String testUsername = null;
+    private static String testPassword = null;
 
     public DBConnection() {
-        //URL = "jdbc:odbc:JavaClass";
-        URL ="jdbc:sqlserver://127.0.0.1:1433;databaseName=JavaClass;integratedSecurity=true;";//"user=tang;password=;
+        if (testUrl != null) {
+            URL = testUrl;
+            username = testUsername;
+            password = testPassword;
+        } else {
+            URL = "jdbc:sqlserver://127.0.0.1:1433;databaseName=JavaClass;integratedSecurity=true;";
+            username = null;
+            password = null;
+        }
         connection = null;
-
+    }
+    
+    public static void setTestConnection(String url, String user, String pass) {
+        testUrl = url;
+        testUsername = user;
+        testPassword = pass;
+    }
+    
+    public static void clearTestConnection() {
+        testUrl = null;
+        testUsername = null;
+        testPassword = null;
     }
 
     public Connection openConn() {
         try {
-            //Class.forName("sun.jdbc.odbc.JdbcOdbcDriver");
-            Class.forName("com.microsoft.sqlserver.jdbc.SQLServerDriver");
-            connection = DriverManager.getConnection(URL);
-            //connection = DriverManager.getConnection(URL, "tang", "xxxxxx");
+            if (testUrl != null) {
+                Class.forName("org.h2.Driver");
+                connection = DriverManager.getConnection(URL, username, password);
+            } else {
+                Class.forName("com.microsoft.sqlserver.jdbc.SQLServerDriver");
+                connection = DriverManager.getConnection(URL);
+            }
         }
         catch ( Exception e ) {
             e.printStackTrace();
