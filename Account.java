@@ -8,6 +8,7 @@ package com.mishra;
 import java.lang.*; //including Java packages used by this program
 import java.sql.*;
 import com.mishra.*;
+import org.mindrot.jbcrypt.BCrypt;
 
 public class Account
 {
@@ -36,7 +37,8 @@ public class Account
 		        ResultSet Rslt = Stmt.executeQuery(SQL_Command); //Inquire if the username exsits.
 		        done = done && !Rslt.next();
 		        if (done) {
-				    SQL_Command = "INSERT INTO Account(Username, Password, Name) VALUES ('"+Username+ "','"+Password+"','"+Name+"')"; //Save the username, password and Name
+				    String hashedPassword = BCrypt.hashpw(Password, BCrypt.gensalt());
+				    SQL_Command = "INSERT INTO Account(Username, Password, Name) VALUES ('"+Username+ "','"+hashedPassword+"','"+Name+"')"; //Save the username, password and Name
 				    Stmt.executeUpdate(SQL_Command);
 			    }
 			    Stmt.close();
@@ -71,12 +73,16 @@ public class Account
 		        DBConnection ToDB = new DBConnection(); //Have a connection to the DB
 		        Connection DBConn = ToDB.openConn();
 		        Statement Stmt = DBConn.createStatement();
-		        String SQL_Command = "SELECT Name FROM Account WHERE Username ='"+Username+ "'AND Password ='"+Password+"'"; //SQL query command
-		        ResultSet Rslt = Stmt.executeQuery(SQL_Command); //Inquire if the username and password exsits.
+		        String SQL_Command = "SELECT Password, Name FROM Account WHERE Username ='"+Username+"'"; //SQL query command
+		        ResultSet Rslt = Stmt.executeQuery(SQL_Command); //Inquire if the username exists.
 		        done = done && Rslt.next();
 		        if (done)
 		        {
-				     Name=Rslt.getString(1);
+				     String storedHash = Rslt.getString(1);
+				     done = BCrypt.checkpw(Password, storedHash);
+				     if (done) {
+				         Name = Rslt.getString(2);
+				     }
 			    }
 			    Stmt.close();
 			    ToDB.closeConn();
@@ -108,15 +114,19 @@ public class Account
 		        DBConnection ToDB = new DBConnection(); //Have a connection to the DB
 		        Connection DBConn = ToDB.openConn();
 		        Statement Stmt = DBConn.createStatement();
-		        String SQL_Command = "SELECT * FROM Account WHERE Username ='"+Username+ "'AND Password ='"+Password+"'"; //SQL query command
-		        ResultSet Rslt = Stmt.executeQuery(SQL_Command); //Inquire if the username exsits.
+		        String SQL_Command = "SELECT Password FROM Account WHERE Username ='"+Username+"'"; //SQL query command
+		        ResultSet Rslt = Stmt.executeQuery(SQL_Command); //Inquire if the username exists.
 		        if (Rslt.next()) {
-				    SQL_Command = "UPDATE Account SET Password='"+NewPassword+"' WHERE Username ='"+Username+"'"; //Save the username, password and Name
-				    Stmt.executeUpdate(SQL_Command);
-			        Stmt.close();
-			        ToDB.closeConn();
-                    done=true;
+				    String storedHash = Rslt.getString(1);
+				    if (BCrypt.checkpw(Password, storedHash)) {
+				        String hashedNewPassword = BCrypt.hashpw(NewPassword, BCrypt.gensalt());
+				        SQL_Command = "UPDATE Account SET Password='"+hashedNewPassword+"' WHERE Username ='"+Username+"'"; //Save the hashed password
+				        Stmt.executeUpdate(SQL_Command);
+				        done = true;
+				    }
 				}
+			    Stmt.close();
+			    ToDB.closeConn();
 		}
 	    catch(java.sql.SQLException e)		//5
 	    {         done = false;
