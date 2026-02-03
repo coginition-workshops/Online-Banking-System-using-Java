@@ -3,12 +3,14 @@
 *	Date: September, 2012													  *
 *******************************************************************************/
 
-import java.io.*;
-import javax.servlet.*;  //package for GenericServlet
-import javax.servlet.http.*;  //package for HttpServlet
-import java.util.*;
-//import Course.Java.ProSample.*;
-import com.mishra.*;
+import java.io.IOException;
+import java.io.PrintWriter;
+import javax.servlet.ServletConfig;
+import javax.servlet.ServletException;
+import javax.servlet.http.HttpServlet;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+import com.mishra.Account;
 
 public class SignUpServlet extends HttpServlet {
    private String Username, Password, Re_enterPassword, CustomerName;
@@ -19,11 +21,10 @@ public class SignUpServlet extends HttpServlet {
       throws ServletException
    {
       super.init( config );
-      Username = new String("");
-      Password = new String("");
-      Re_enterPassword = new String("");
-      CustomerName = new String("");
-
+      Username = "";
+      Password = "";
+      Re_enterPassword = "";
+      CustomerName = "";
    }
 
    //a method included in class HttpServlet to respond

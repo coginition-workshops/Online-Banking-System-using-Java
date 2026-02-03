@@ -5,8 +5,13 @@
 
 package com.mishra;
 
-import java.util.*;
-import java.sql.*;
+import java.util.Vector;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.ResultSet;
+import java.sql.ResultSetMetaData;
+import java.sql.SQLException;
+import java.sql.Types;
 
 public class DBConnection {
 
@@ -14,10 +19,8 @@ public class DBConnection {
     private String URL;
 
     public DBConnection() {
-        //URL = "jdbc:odbc:JavaClass";
-        URL ="jdbc:sqlserver://127.0.0.1:1433;databaseName=JavaClass;integratedSecurity=true;";//"user=tang;password=;
+        URL = "jdbc:sqlserver://127.0.0.1:1433;databaseName=JavaClass;integratedSecurity=true;";
         connection = null;
-
     }
 
     public Connection openConn() {
@@ -55,13 +58,13 @@ public class DBConnection {
 	                   currentRow.addElement(rs.getString(i));
 	                   break;
 	              case Types.INTEGER:
-	                   currentRow.addElement(new Long(rs.getLong(i)));
+                   currentRow.addElement(Long.valueOf(rs.getLong(i)));
 	                   break;
 	              case Types.DOUBLE:
-	              	   currentRow.addElement(new Double(rs.getDouble(i)));
+	              	   currentRow.addElement(Double.valueOf(rs.getDouble(i)));
 	                   break;
 	              case Types.FLOAT:
-	              	   currentRow.addElement(new Float(rs.getFloat(i)));
+	              	   currentRow.addElement(Float.valueOf(rs.getFloat(i)));
 	                   break;
 	              default:
 	                   System.out.println("Type was: "+ rsmd.getColumnTypeName(i));
