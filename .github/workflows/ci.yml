@@ -25,22 +25,37 @@ jobs:
         mkdir -p lib
         curl -L -o lib/javax.servlet-api-4.0.1.jar https://repo1.maven.org/maven2/javax/servlet/javax.servlet-api/4.0.1/javax.servlet-api-4.0.1.jar
     
-    - name: Create output directory
-      run: mkdir -p build/classes
+    - name: Create output directory and package structure
+      run: |
+        mkdir -p build/classes
+        mkdir -p src/com/mishra
+    
+    - name: Set up package structure for compilation
+      run: |
+        # Copy files with package com.mishra to proper directory structure
+        cp Account.java src/com/mishra/
+        cp CheckingAccount.java src/com/mishra/
+        cp SavingAccount.java src/com/mishra/
+        cp Transaction.java src/com/mishra/
+        cp DBConnection.java src/com/mishra/
+        cp EnquireTransaction.java src/com/mishra/
+        # Copy servlet files (no package or default package) to src root
+        cp LoginServlet.java src/
+        cp SignUpServlet.java src/
     
     - name: Compile Java source files
       run: |
         javac -d build/classes \
           -cp lib/javax.servlet-api-4.0.1.jar \
-          -sourcepath . \
-          Account.java \
-          CheckingAccount.java \
-          SavingAccount.java \
-          Transaction.java \
-          DBConnection.java \
-          EnquireTransaction.java \
-          LoginServlet.java \
-          SignUpServlet.java
+          -sourcepath src \
+          src/com/mishra/Account.java \
+          src/com/mishra/CheckingAccount.java \
+          src/com/mishra/SavingAccount.java \
+          src/com/mishra/Transaction.java \
+          src/com/mishra/DBConnection.java \
+          src/com/mishra/EnquireTransaction.java \
+          src/LoginServlet.java \
+          src/SignUpServlet.java
     
     - name: Verify compilation
       run: |
