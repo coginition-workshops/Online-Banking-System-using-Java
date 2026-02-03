@@ -1,4 +1,51 @@
 # Online-Banking-System-using-Java
+
+A web-based online banking system built with Java Servlets and JSP.
+
+## Requirements
+
+- **Java**: JDK 11 or higher (Temurin/Adoptium recommended)
+- **Build Tool**: Apache Maven 3.6+
+- **Database**: Microsoft SQL Server
+- **Application Server**: Apache Tomcat 9+ or compatible servlet container
+
+## Quick Start
+
+### Build the Project
+
+```bash
+# Clean and compile
+mvn clean compile
+
+# Run tests
+mvn test
+
+# Package as WAR file
+mvn package
+```
+
+### Deploy
+
+Deploy the generated `target/online-banking.war` file to your servlet container (e.g., Tomcat).
+
+### Database Setup
+
+Create the required tables in SQL Server:
+- `Account` - User credentials
+- `CheckingAccount` - Checking account details
+- `SavingsAccount` - Savings account details  
+- `Transactions` - Transaction history
+
+See the original project description below for table schemas.
+
+## Migration Notes
+
+This project has been migrated from Java 8 to Java 11. See [MIGRATION_NOTES.md](MIGRATION_NOTES.md) for details on the changes made.
+
+---
+
+## Original Project Description
+
 This was a project in my Java class where I had to develop an online banking system with the use cases provided by the professor.
 
 Based on the use case, I had to do the following so that a customer can open a checking account and/or a savings account.
