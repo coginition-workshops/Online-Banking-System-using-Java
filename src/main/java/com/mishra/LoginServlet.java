@@ -3,9 +3,11 @@
 *	Date: September, 2012													  *
 *******************************************************************************/
 
+package com.mishra;
+
 import java.io.*;
-import javax.servlet.*;  //package for GenericServlet
-import javax.servlet.http.*;  //package for HttpServlet
+import jakarta.servlet.*;
+import jakarta.servlet.http.*;
 import java.util.*;
 import com.mishra.*;
 

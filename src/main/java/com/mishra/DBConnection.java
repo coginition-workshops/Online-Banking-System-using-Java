@@ -12,12 +12,23 @@ public class DBConnection {
 
     private Connection connection;
     private String URL;
+    private static String testURL = null;
 
     public DBConnection() {
-        //URL = "jdbc:odbc:JavaClass";
-        URL ="jdbc:sqlserver://127.0.0.1:1433;databaseName=JavaClass;integratedSecurity=true;";//"user=tang;password=;
+        if (testURL != null) {
+            URL = testURL;
+        } else {
+            URL ="jdbc:sqlserver://127.0.0.1:1433;databaseName=JavaClass;integratedSecurity=true;";
+        }
         connection = null;
+    }
 
+    public static void setTestURL(String url) {
+        testURL = url;
+    }
+
+    public static void clearTestURL() {
+        testURL = null;
     }
 
     public Connection openConn() {
