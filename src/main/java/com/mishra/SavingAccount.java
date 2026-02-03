@@ -250,4 +250,85 @@ public class SavingAccount
 				}
 		       return done;
 		   }
+
+	// ==================== Interest Calculation Methods (TDD Stubs) ====================
+	// These methods are defined as stubs for TDD. They will throw UnsupportedOperationException
+	// until properly implemented. A separate Devin session should implement these methods
+	// to make the tests pass.
+
+	private float InterestRate = 0.0f; // Interest rate for the savings account
+
+	/**
+	 * Calculate simple interest using the formula: Interest = Principal * Rate * Time
+	 * @param principal The principal amount (current balance)
+	 * @param annualRate The annual interest rate (e.g., 0.05 for 5%)
+	 * @param timeInYears The time period in years
+	 * @return The calculated simple interest amount
+	 * @throws UnsupportedOperationException This method needs to be implemented
+	 */
+	public float calculateSimpleInterest(float principal, float annualRate, float timeInYears) {
+		// TODO: Implement simple interest calculation
+		// Formula: Interest = Principal * Rate * Time
+		throw new UnsupportedOperationException("calculateSimpleInterest() not yet implemented - TDD stub");
+	}
+
+	/**
+	 * Calculate compound interest using the formula: A = P(1 + r/n)^(nt), Interest = A - P
+	 * @param principal The principal amount (current balance)
+	 * @param annualRate The annual interest rate (e.g., 0.05 for 5%)
+	 * @param timeInYears The time period in years
+	 * @param compoundingFrequency Number of times interest is compounded per year (e.g., 12 for monthly)
+	 * @return The calculated compound interest amount
+	 * @throws IllegalArgumentException If compounding frequency is invalid (zero or negative)
+	 * @throws UnsupportedOperationException This method needs to be implemented
+	 */
+	public float calculateCompoundInterest(float principal, float annualRate, float timeInYears, int compoundingFrequency) {
+		if (compoundingFrequency <= 0) {
+			throw new IllegalArgumentException("Compounding frequency must be positive");
+		}
+		// TODO: Implement compound interest calculation
+		// Formula: A = P(1 + r/n)^(nt), Interest = A - P
+		throw new UnsupportedOperationException("calculateCompoundInterest() not yet implemented - TDD stub");
+	}
+
+	/**
+	 * Get the interest rate for this savings account
+	 * @return The annual interest rate
+	 * @throws UnsupportedOperationException This method needs to be implemented
+	 */
+	public float getInterestRate() {
+		// TODO: Implement to retrieve interest rate from database or instance variable
+		throw new UnsupportedOperationException("getInterestRate() not yet implemented - TDD stub");
+	}
+
+	/**
+	 * Set the interest rate for this savings account
+	 * @param rate The annual interest rate (must be non-negative)
+	 * @throws IllegalArgumentException If rate is negative
+	 * @throws UnsupportedOperationException This method needs to be implemented
+	 */
+	public void setInterestRate(float rate) {
+		if (rate < 0) {
+			throw new IllegalArgumentException("Interest rate cannot be negative");
+		}
+		// TODO: Implement to store interest rate in database or instance variable
+		throw new UnsupportedOperationException("setInterestRate() not yet implemented - TDD stub");
+	}
+
+	/**
+	 * Calculate and apply interest to the savings account balance.
+	 * This method should:
+	 * 1. Get the current balance
+	 * 2. Get the interest rate
+	 * 3. Calculate interest (simple or compound based on implementation choice)
+	 * 4. Add interest to the balance
+	 * 5. Record the interest as a transaction
+	 * @return true if interest was successfully calculated and applied, false otherwise
+	 * @throws UnsupportedOperationException This method needs to be implemented
+	 */
+	public boolean calculateInterests() {
+		// TODO: Implement interest calculation and application
+		// This is the main method mentioned in the README
+		throw new UnsupportedOperationException("calculateInterests() not yet implemented - TDD stub");
+	}
 }

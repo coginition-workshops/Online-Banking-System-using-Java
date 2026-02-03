@@ -142,5 +142,55 @@ public class Transaction
 					    return TransStore;
 				}
 
+	// ==================== Getter Methods (TDD Stubs) ====================
+	// These getter methods are needed for testing transaction properties.
+	// They provide access to transaction fields for verification in tests.
 
+	/**
+	 * Get the transaction type (e.g., "Deposit", "Withdraw", "Transfer", "Interest")
+	 * @return The transaction type
+	 */
+	public String getTransactionType() {
+		return TransactionType;
+	}
+
+	/**
+	 * Get the transaction amount
+	 * @return The transaction amount as a float
+	 */
+	public float getTransactionAmount() {
+		return Amount;
+	}
+
+	/**
+	 * Get the destination account for this transaction
+	 * @return The ToAccount field
+	 */
+	public String getToAccount() {
+		return ToAccount;
+	}
+
+	/**
+	 * Get the source account for this transaction
+	 * @return The FromAccount field
+	 */
+	public String getFromAccount() {
+		return FromAccount;
+	}
+
+	/**
+	 * Get the customer ID associated with this transaction
+	 * @return The CustomerID field
+	 */
+	public String getCustomerId() {
+		return CustomerID;
+	}
+
+	/**
+	 * Get the transaction number
+	 * @return The TransactionNumber field
+	 */
+	public String getTransactionNumber() {
+		return TransactionNumber;
+	}
 }
