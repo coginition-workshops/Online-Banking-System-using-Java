@@ -1,0 +1,11 @@
+# Performance test reports (generated)
+reports/
+
+# JMeter temporary files
+*.log
+*.tmp
+
+# IDE files
+.idea/
+*.iml
+.vscode/
