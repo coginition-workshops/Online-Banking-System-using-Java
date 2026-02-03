@@ -1,12 +1,17 @@
 /******************************************************************************
 *	Program Author: Kavita Mishra for CSCI 6810 Java and the Internet	  *
 *	Date: September, 2018													  *
+*	Security fixes applied: SQL Injection prevention, Password hashing       *
 *******************************************************************************/
 
 package com.mishra;
 
-import java.lang.*; //including Java packages used by this program
+import java.lang.*;
 import java.sql.*;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.security.SecureRandom;
+import java.util.Base64;
 import com.mishra.*;
 
 public class Account
@@ -25,115 +30,209 @@ public class Account
 		Password = PassW;
 	}
 
+	private static String hashPassword(String password, String salt) {
+		try {
+			MessageDigest md = MessageDigest.getInstance("SHA-256");
+			md.update(salt.getBytes());
+			byte[] hashedPassword = md.digest(password.getBytes());
+			return Base64.getEncoder().encodeToString(hashedPassword);
+		} catch (NoSuchAlgorithmException e) {
+			throw new RuntimeException("SHA-256 algorithm not available", e);
+		}
+	}
+
+	private static String generateSalt() {
+		SecureRandom random = new SecureRandom();
+		byte[] salt = new byte[16];
+		random.nextBytes(salt);
+		return Base64.getEncoder().encodeToString(salt);
+	}
+
     public boolean signUp() {
 		boolean done = !Username.equals("") && !Password.equals("") && !Password1.equals("") && Password.equals(Password1);
+		
+		if (!isValidInput(Username) || !isValidInput(Name)) {
+			return false;
+		}
+		
+		Connection DBConn = null;
+		PreparedStatement checkStmt = null;
+		PreparedStatement insertStmt = null;
+		ResultSet Rslt = null;
+		
 		try {
 		    if (done) {
-		        DBConnection ToDB = new DBConnection(); //Have a connection to the DB
-		        Connection DBConn = ToDB.openConn();
-		        Statement Stmt = DBConn.createStatement();
-		        String SQL_Command = "SELECT Username FROM Account WHERE Username ='"+Username+"'"; //SQL query command
-		        ResultSet Rslt = Stmt.executeQuery(SQL_Command); //Inquire if the username exsits.
+		        DBConnection ToDB = new DBConnection();
+		        DBConn = ToDB.openConn();
+		        
+		        String checkSQL = "SELECT Username FROM Account WHERE Username = ?";
+		        checkStmt = DBConn.prepareStatement(checkSQL);
+		        checkStmt.setString(1, Username);
+		        Rslt = checkStmt.executeQuery();
 		        done = done && !Rslt.next();
+		        
 		        if (done) {
-				    SQL_Command = "INSERT INTO Account(Username, Password, Name) VALUES ('"+Username+ "','"+Password+"','"+Name+"')"; //Save the username, password and Name
-				    Stmt.executeUpdate(SQL_Command);
+		        	String salt = generateSalt();
+		        	String hashedPassword = hashPassword(Password, salt);
+		        	String insertSQL = "INSERT INTO Account(Username, Password, Salt, Name) VALUES (?, ?, ?, ?)";
+		        	insertStmt = DBConn.prepareStatement(insertSQL);
+		        	insertStmt.setString(1, Username);
+		        	insertStmt.setString(2, hashedPassword);
+		        	insertStmt.setString(3, salt);
+		        	insertStmt.setString(4, Name);
+		        	insertStmt.executeUpdate();
 			    }
-			    Stmt.close();
-			    ToDB.closeConn();
 			}
 		}
 	    catch(java.sql.SQLException e)
-	    {         done = false;
-				 System.out.println("SQLException: " + e);
-				 while (e != null)
-				 {   System.out.println("SQLState: " + e.getSQLState());
-					 System.out.println("Message: " + e.getMessage());
-					 System.out.println("Vendor: " + e.getErrorCode());
-					 e = e.getNextException();
-					 System.out.println("");
-				 }
+	    {
+	    	done = false;
+			System.err.println("Database error during signup");
 	    }
 	    catch (java.lang.Exception e)
-	    {         done = false;
-				 System.out.println("Exception: " + e);
-				 e.printStackTrace ();
+	    {
+	    	done = false;
+			System.err.println("Error during signup");
+	    }
+	    finally {
+	    	closeQuietly(Rslt);
+	    	closeQuietly(checkStmt);
+	    	closeQuietly(insertStmt);
+	    	closeQuietly(DBConn);
 	    }
 	    return done;
 	}
-  public String signIn()
-  {
+
+	public String signIn()
+	{
 		boolean done = !Username.equals("") && !Password.equals("");
+		Connection DBConn = null;
+		PreparedStatement stmt = null;
+		ResultSet Rslt = null;
+		
 		try
 		{
 		    if (done)
 		    {
-		        DBConnection ToDB = new DBConnection(); //Have a connection to the DB
-		        Connection DBConn = ToDB.openConn();
-		        Statement Stmt = DBConn.createStatement();
-		        String SQL_Command = "SELECT Name FROM Account WHERE Username ='"+Username+ "'AND Password ='"+Password+"'"; //SQL query command
-		        ResultSet Rslt = Stmt.executeQuery(SQL_Command); //Inquire if the username and password exsits.
-		        done = done && Rslt.next();
-		        if (done)
+		        DBConnection ToDB = new DBConnection();
+		        DBConn = ToDB.openConn();
+		        
+		        String SQL = "SELECT Name, Password, Salt FROM Account WHERE Username = ?";
+		        stmt = DBConn.prepareStatement(SQL);
+		        stmt.setString(1, Username);
+		        Rslt = stmt.executeQuery();
+		        
+		        if (Rslt.next())
 		        {
-				     Name=Rslt.getString(1);
+		        	String storedHash = Rslt.getString("Password");
+		        	String salt = Rslt.getString("Salt");
+		        	String inputHash = hashPassword(Password, salt);
+		        	
+		        	if (storedHash.equals(inputHash)) {
+		        		Name = Rslt.getString("Name");
+		        	} else {
+		        		Name = "";
+		        	}
+			    } else {
+			    	Name = "";
 			    }
-			    Stmt.close();
-			    ToDB.closeConn();
 			}
 
 	    }
 	    catch(java.sql.SQLException e)
-	    {         done = false;
-				 System.out.println("SQLException: " + e);
-				 while (e != null)
-				 {   System.out.println("SQLState: " + e.getSQLState());
-					 System.out.println("Message: " + e.getMessage());
-					 System.out.println("Vendor: " + e.getErrorCode());
-					 e = e.getNextException();
-					 System.out.println("");
-				 }
+	    {
+	    	done = false;
+			System.err.println("Database error during signin");
 	    }
 	    catch (java.lang.Exception e)
-	    {         done = false;
-				 System.out.println("Exception: " + e);
-				 e.printStackTrace ();
+	    {
+	    	done = false;
+			System.err.println("Error during signin");
+	    }
+	    finally {
+	    	closeQuietly(Rslt);
+	    	closeQuietly(stmt);
+	    	closeQuietly(DBConn);
 	    }
 	    return Name;
 	}
 
-	public boolean changePassword(String NewPassword) {	//5
+	public boolean changePassword(String NewPassword) {
 		boolean done = false;
-		try {		//20
-		        DBConnection ToDB = new DBConnection(); //Have a connection to the DB
-		        Connection DBConn = ToDB.openConn();
-		        Statement Stmt = DBConn.createStatement();
-		        String SQL_Command = "SELECT * FROM Account WHERE Username ='"+Username+ "'AND Password ='"+Password+"'"; //SQL query command
-		        ResultSet Rslt = Stmt.executeQuery(SQL_Command); //Inquire if the username exsits.
+		
+		if (!isValidInput(NewPassword)) {
+			return false;
+		}
+		
+		Connection DBConn = null;
+		PreparedStatement checkStmt = null;
+		PreparedStatement updateStmt = null;
+		ResultSet Rslt = null;
+		
+		try {
+		        DBConnection ToDB = new DBConnection();
+		        DBConn = ToDB.openConn();
+		        
+		        String checkSQL = "SELECT Password, Salt FROM Account WHERE Username = ?";
+		        checkStmt = DBConn.prepareStatement(checkSQL);
+		        checkStmt.setString(1, Username);
+		        Rslt = checkStmt.executeQuery();
+		        
 		        if (Rslt.next()) {
-				    SQL_Command = "UPDATE Account SET Password='"+NewPassword+"' WHERE Username ='"+Username+"'"; //Save the username, password and Name
-				    Stmt.executeUpdate(SQL_Command);
-			        Stmt.close();
-			        ToDB.closeConn();
-                    done=true;
+		        	String storedHash = Rslt.getString("Password");
+		        	String oldSalt = Rslt.getString("Salt");
+		        	String inputHash = hashPassword(Password, oldSalt);
+		        	
+		        	if (storedHash.equals(inputHash)) {
+		        		String newSalt = generateSalt();
+		        		String newHashedPassword = hashPassword(NewPassword, newSalt);
+		        		
+		        		String updateSQL = "UPDATE Account SET Password = ?, Salt = ? WHERE Username = ?";
+		        		updateStmt = DBConn.prepareStatement(updateSQL);
+		        		updateStmt.setString(1, newHashedPassword);
+		        		updateStmt.setString(2, newSalt);
+		        		updateStmt.setString(3, Username);
+		        		updateStmt.executeUpdate();
+		        		done = true;
+		        	}
 				}
 		}
-	    catch(java.sql.SQLException e)		//5
-	    {         done = false;
-				 System.out.println("SQLException: " + e);
-				 while (e != null)
-				 {   System.out.println("SQLState: " + e.getSQLState());
-					 System.out.println("Message: " + e.getMessage());
-					 System.out.println("Vendor: " + e.getErrorCode());
-					 e = e.getNextException();
-					 System.out.println("");
-				 }
+	    catch(java.sql.SQLException e)
+	    {
+	    	done = false;
+			System.err.println("Database error during password change");
 	    }
 	    catch (java.lang.Exception e)
-	    {         done = false;
-				 System.out.println("Exception: " + e);
-				 e.printStackTrace ();
+	    {
+	    	done = false;
+			System.err.println("Error during password change");
+	    }
+	    finally {
+	    	closeQuietly(Rslt);
+	    	closeQuietly(checkStmt);
+	    	closeQuietly(updateStmt);
+	    	closeQuietly(DBConn);
 	    }
 	    return done;
+	}
+	
+	private static boolean isValidInput(String input) {
+		if (input == null || input.trim().isEmpty()) {
+			return false;
+		}
+		if (input.length() > 50) {
+			return false;
+		}
+		return true;
+	}
+	
+	private static void closeQuietly(AutoCloseable resource) {
+		if (resource != null) {
+			try {
+				resource.close();
+			} catch (Exception e) {
+				System.err.println("Error closing resource");
+			}
+		}
 	}
 }

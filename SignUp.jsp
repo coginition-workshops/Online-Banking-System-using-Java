@@ -8,7 +8,7 @@
 <%@ page import="java.io.*" %>
 <%@ page import="java.util.*" %>
 <%@ page import="java.lang.*" %>
-<%@ page import="com.mishra.*;" %>
+<%@ page import="com.mishra.*" %>
 
 <%
 	String Username = new String("");
@@ -18,10 +18,17 @@
 	
 	Username = request.getParameter( "UsernameField" );
 	Password = request.getParameter( "PasswordField" );
-        Re_enterPassword = request.getParameter( "RePasswordField" );
-        FullName = request.getParameter( "NameField" );
-              
-        Account Acct = new Account(Username, Password, Re_enterPassword, FullName);
+	Re_enterPassword = request.getParameter( "RePasswordField" );
+	FullName = request.getParameter( "NameField" );
+	
+	if (Username == null) Username = "";
+	if (Password == null) Password = "";
+	if (Re_enterPassword == null) Re_enterPassword = "";
+	if (FullName == null) FullName = "";
+	
+	String safeUsername = SecurityUtils.encodeHtml(Username);
+	
+	Account Acct = new Account(Username, Password, Re_enterPassword, FullName);
 %>
 <%
 	if (!Acct.signUp())
@@ -37,7 +44,7 @@
 		<TR bgcolor='#ECFAEB'>
 		<TD>USERNAME:</TD>
 		<TD>
-		<INPUT TYPE='text' NAME='UserName' Value='<%= Username %>' SIZE='15' focused>
+		<INPUT TYPE='text' NAME='UserName' Value='<%= safeUsername %>' SIZE='15' focused>
 		</TD>
 		</TR>
 		<TR bgcolor='#ECFAEB'>

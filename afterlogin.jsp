@@ -1,16 +1,23 @@
 <%@ page import="java.io.*" %>
 <%@ page import="java.util.*" %>
 <%@ page import="java.lang.*" %>
-<%@ page import="com.mishra.*;" %>
+<%@ page import="com.mishra.*" %>
+<%@ page import="java.net.URLEncoder" %>
 
 <%
 	String Username = new String("");
 	Username = String.valueOf(request.getAttribute("Username"));
-	//out.println("Your username is " + Username);
 	
 	String Name = new String("");
 	Name = String.valueOf(request.getAttribute("CustomerName"));
-	//out.println("Your customername is " + Name);
+	
+	if (Username == null || "null".equals(Username)) Username = "";
+	if (Name == null || "null".equals(Name)) Name = "";
+	
+	String safeUsername = SecurityUtils.encodeHtml(Username);
+	String safeName = SecurityUtils.encodeHtml(Name);
+	String encodedUsername = URLEncoder.encode(Username, "UTF-8");
+	String encodedName = URLEncoder.encode(Name, "UTF-8");
 %>
 
 <HTML>
@@ -26,12 +33,12 @@
 <TR bgcolor='#ECFAEB'>
 <div id='navigation'>
 <ul>
-<li><A HREF='/CSCI6810/AccountOverview.jsp?UserID=<%=Username%>&CustomerName=<%=Name%>' TARGET='display'>Account Overview</A></li>
-<li><A HREF='/CSCI6810/PreOpenBankAccount.jsp?UserID=<%=Username%>&CustomerName=<%=Name%>' TARGET='display'>Open Bank Account</A></li>
-<li><A HREF='/CSCI6810/PreWithdraw.jsp?UserID=<%=Username%>&CustomerName=<%=Name%>' TARGET='display'>Withdraw</A></li>
-<li><A HREF='/CSCI6810/PreDeposit.jsp?UserID=<%=Username%>&CustomerName=<%=Name%>' TARGET='display'>Deposit</A></li>
-<li><A HREF='/CSCI6810/PreTransfer.jsp?UserID=<%=Username%>&CustomerName=<%=Name%>' TARGET='display'>Transfer</A></li>
-<li><A HREF='/CSCI6810/InquireTransactions.jsp?UserID=<%=Username%>&CustomerName=<%=Name%>' TARGET='display'>Inquire Transaction</A></li>
+<li><A HREF='/CSCI6810/AccountOverview.jsp?UserID=<%=encodedUsername%>&CustomerName=<%=encodedName%>' TARGET='display'>Account Overview</A></li>
+<li><A HREF='/CSCI6810/PreOpenBankAccount.jsp?UserID=<%=encodedUsername%>&CustomerName=<%=encodedName%>' TARGET='display'>Open Bank Account</A></li>
+<li><A HREF='/CSCI6810/PreWithdraw.jsp?UserID=<%=encodedUsername%>&CustomerName=<%=encodedName%>' TARGET='display'>Withdraw</A></li>
+<li><A HREF='/CSCI6810/PreDeposit.jsp?UserID=<%=encodedUsername%>&CustomerName=<%=encodedName%>' TARGET='display'>Deposit</A></li>
+<li><A HREF='/CSCI6810/PreTransfer.jsp?UserID=<%=encodedUsername%>&CustomerName=<%=encodedName%>' TARGET='display'>Transfer</A></li>
+<li><A HREF='/CSCI6810/InquireTransactions.jsp?UserID=<%=encodedUsername%>&CustomerName=<%=encodedName%>' TARGET='display'>Inquire Transaction</A></li>
 <li><A HREF='/CSCI6810/' TARGET='display'>Logout</A></li>
 </ul>
 </div>
