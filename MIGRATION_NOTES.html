@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Java 8 to Java 11 Migration Notes - Online Banking System</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            line-height: 1.6;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+        h1 {
+            color: #2c3e50;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 10px;
+        }
+        h2 {
+            color: #34495e;
+            border-bottom: 1px solid #bdc3c7;
+            padding-bottom: 5px;
+            margin-top: 30px;
+        }
+        h3 {
+            color: #7f8c8d;
+        }
+        .header-info {
+            background-color: #ecf0f1;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        .header-info p {
+            margin: 5px 0;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            background-color: white;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border: 1px solid #ddd;
+        }
+        th {
+            background-color: #3498db;
+            color: white;
+        }
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        tr:hover {
+            background-color: #f1f1f1;
+        }
+        code {
+            background-color: #f4f4f4;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.9em;
+        }
+        pre {
+            background-color: #2c3e50;
+            color: #ecf0f1;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            font-family: 'Consolas', 'Monaco', monospace;
+        }
+        .success {
+            background-color: #27ae60;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 5px;
+            display: inline-block;
+            margin: 10px 0;
+        }
+        .warning {
+            background-color: #f39c12;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        .checklist {
+            list-style: none;
+            padding-left: 0;
+        }
+        .checklist li {
+            padding: 8px 0;
+            padding-left: 30px;
+            position: relative;
+        }
+        .checklist li::before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #27ae60;
+            font-weight: bold;
+        }
+        .directory-tree {
+            background-color: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 5px;
+            padding: 15px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            white-space: pre;
+            overflow-x: auto;
+        }
+        .section {
+            background-color: white;
+            padding: 20px;
+            border-radius: 5px;
+            margin: 20px 0;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        footer {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #ddd;
+            color: #7f8c8d;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <h1>Java 8 to Java 11 Migration Notes</h1>
+    
+    <div class="header-info">
+        <p><strong>Phase:</strong> 1 - Build System Setup (Foundation)</p>
+        <p><strong>Migration Date:</strong> February 2026</p>
+        <p><strong>Target Version:</strong> Java 11 (LTS)</p>
+    </div>
+
+    <div class="section">
+        <h2>Summary</h2>
+        <p>This document describes the Phase 1 migration of the Online Banking System from Java 8 to Java 11. Phase 1 focuses on establishing the build system foundation using Maven with Java 11 configuration.</p>
+    </div>
+
+    <div class="section">
+        <h2>Changes Made</h2>
+        
+        <h3>1. Maven Build System Configuration</h3>
+        <p>A new <code>pom.xml</code> file was created with the following configuration:</p>
+        
+        <h4>Project Coordinates</h4>
+        <table>
+            <tr><th>Property</th><th>Value</th></tr>
+            <tr><td>GroupId</td><td><code>com.mishra</code></td></tr>
+            <tr><td>ArtifactId</td><td><code>online-banking-system</code></td></tr>
+            <tr><td>Version</td><td><code>1.0.0-SNAPSHOT</code></td></tr>
+            <tr><td>Packaging</td><td><code>war</code></td></tr>
+        </table>
+
+        <h4>Java 11 Configuration</h4>
+        <ul>
+            <li><code>maven.compiler.release</code> set to <code>11</code></li>
+            <li>UTF-8 encoding for source and reporting</li>
+        </ul>
+
+        <h4>Maven Plugins</h4>
+        <table>
+            <tr>
+                <th>Plugin</th>
+                <th>Version</th>
+                <th>Purpose</th>
+            </tr>
+            <tr>
+                <td>maven-compiler-plugin</td>
+                <td>3.11.0</td>
+                <td>Java 11 compilation with <code>&lt;release&gt;11&lt;/release&gt;</code></td>
+            </tr>
+            <tr>
+                <td>maven-surefire-plugin</td>
+                <td>3.2.5</td>
+                <td>Unit test execution</td>
+            </tr>
+            <tr>
+                <td>maven-failsafe-plugin</td>
+                <td>3.2.5</td>
+                <td>Integration test execution</td>
+            </tr>
+            <tr>
+                <td>maven-enforcer-plugin</td>
+                <td>3.5.0</td>
+                <td>Enforces Java 11+ requirement</td>
+            </tr>
+            <tr>
+                <td>maven-war-plugin</td>
+                <td>3.4.0</td>
+                <td>WAR packaging</td>
+            </tr>
+            <tr>
+                <td>maven-javadoc-plugin</td>
+                <td>3.6.3</td>
+                <td>Javadoc generation</td>
+            </tr>
+        </table>
+
+        <h3>2. Dependencies Added</h3>
+        <table>
+            <tr>
+                <th>Dependency</th>
+                <th>Version</th>
+                <th>Scope</th>
+                <th>Purpose</th>
+            </tr>
+            <tr>
+                <td>javax.servlet-api</td>
+                <td>4.0.1</td>
+                <td>provided</td>
+                <td>Servlet API (provided by container)</td>
+            </tr>
+            <tr>
+                <td>javax.servlet.jsp-api</td>
+                <td>2.3.3</td>
+                <td>provided</td>
+                <td>JSP API (provided by container)</td>
+            </tr>
+            <tr>
+                <td>mssql-jdbc</td>
+                <td>12.4.2.jre11</td>
+                <td>compile</td>
+                <td>SQL Server JDBC driver (Java 11 compatible)</td>
+            </tr>
+        </table>
+
+        <h3>3. Directory Structure Migration</h3>
+        <p>The project was reorganized to follow Maven standard directory layout:</p>
+        
+        <h4>Before (flat structure)</h4>
+        <div class="directory-tree">/
+├── *.java (all Java files in root)
+├── *.jsp (all JSP files in root)
+├── *.html (all HTML files in root)
+└── README.md</div>
+
+        <h4>After (Maven standard layout)</h4>
+        <div class="directory-tree">/
+├── pom.xml
+├── README.md
+├── MIGRATION_NOTES.md
+└── src/
+    └── main/
+        ├── java/
+        │   └── com/
+        │       └── mishra/
+        │           ├── Account.java
+        │           ├── CheckingAccount.java
+        │           ├── DBConnection.java
+        │           ├── EnquireTransaction.java
+        │           ├── LoginServlet.java
+        │           ├── SavingAccount.java
+        │           ├── SignUpServlet.java
+        │           └── Transaction.java
+        └── webapp/
+            ├── WEB-INF/
+            ├── AccountOverview.jsp
+            ├── Deposit.jsp
+            ├── Display.html
+            ├── Logo.html
+            ├── OpenBankAccount.jsp
+            ├── SignUp.html
+            ├── SignUp.jsp
+            ├── Transfer.jsp
+            ├── Withdraw.jsp
+            ├── afterlogin.jsp
+            ├── index.html
+            └── login.html</div>
+
+        <h3>4. Source Code Modifications</h3>
+        <p><strong>Package declarations added to servlet files:</strong></p>
+        <ul>
+            <li><code>LoginServlet.java</code> - Added <code>package com.mishra;</code></li>
+            <li><code>SignUpServlet.java</code> - Added <code>package com.mishra;</code></li>
+        </ul>
+        <p>These files were originally in the default package and needed package declarations to match their new location in <code>src/main/java/com/mishra/</code>.</p>
+    </div>
+
+    <div class="section">
+        <h2>Compilation Results</h2>
+        <p class="success">BUILD SUCCESS</p>
+        
+        <h3>Warnings (non-blocking)</h3>
+        <div class="warning">
+            <ol>
+                <li><code>DBConnection.java</code> - Uses deprecated API (raw type constructors for Long, Double, Float)</li>
+                <li><code>EnquireTransaction.java</code> - Uses unchecked or unsafe operations (raw Vector types)</li>
+            </ol>
+        </div>
+        <p>These warnings are expected in legacy code and do not prevent compilation. They can be addressed in a future modernization phase.</p>
+    </div>
+
+    <div class="section">
+        <h2>Validation</h2>
+        <p>The following validation steps were completed:</p>
+        <ul class="checklist">
+            <li>Project compiles successfully with <code>mvn compile</code></li>
+            <li>Java 11 enforcer rule is active (requires JDK 11+)</li>
+            <li>All 8 Java source files compile without errors</li>
+            <li>Dependencies resolve correctly from Maven Central</li>
+            <li>WAR packaging configuration is in place</li>
+        </ul>
+    </div>
+
+    <div class="section">
+        <h2>Build Commands</h2>
+        <pre># Clean and compile
+mvn clean compile
+
+# Package as WAR
+mvn clean package
+
+# Run with verbose output
+mvn compile -X</pre>
+    </div>
+
+    <div class="section">
+        <h2>Known Issues and Future Work</h2>
+        
+        <h3>Phase 2 (Planned)</h3>
+        <ul>
+            <li>Address deprecation warnings in <code>DBConnection.java</code></li>
+            <li>Fix unchecked operations in <code>EnquireTransaction.java</code></li>
+            <li>Add unit tests with JUnit 5</li>
+            <li>Configure CI/CD pipeline</li>
+        </ul>
+
+        <h3>Phase 3 (Planned)</h3>
+        <ul>
+            <li>Modernize code to use Java 11 features where appropriate</li>
+            <li>Replace raw types with generics</li>
+            <li>Consider migrating from <code>javax.*</code> to <code>jakarta.*</code> namespace</li>
+        </ul>
+    </div>
+
+    <div class="section">
+        <h2>Environment Requirements</h2>
+        <table>
+            <tr><th>Component</th><th>Requirement</th></tr>
+            <tr><td>JDK</td><td>11 or higher (Temurin/Adoptium recommended)</td></tr>
+            <tr><td>Maven</td><td>3.6.3 or higher</td></tr>
+            <tr><td>Database</td><td>SQL Server (connection configured in DBConnection.java)</td></tr>
+            <tr><td>Application Server</td><td>Servlet 4.0 compatible (Tomcat 9+, Jetty 9.4+)</td></tr>
+        </table>
+    </div>
+
+    <div class="section">
+        <h2>References</h2>
+        <ul>
+            <li><a href="https://www.oracle.com/java/technologies/javase/11-relnotes.html">Java 11 Release Notes</a></li>
+            <li><a href="https://maven.apache.org/plugins/maven-compiler-plugin/">Maven Compiler Plugin</a></li>
+            <li><a href="https://docs.microsoft.com/en-us/sql/connect/jdbc/microsoft-jdbc-driver-for-sql-server">SQL Server JDBC Driver</a></li>
+        </ul>
+    </div>
+
+    <footer>
+        <p>Generated as part of Java 8 to Java 11 Migration - Phase 1</p>
+        <p>Online Banking System - com.mishra</p>
+    </footer>
+</body>
+</html>
