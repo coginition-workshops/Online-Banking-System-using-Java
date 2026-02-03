@@ -3,11 +3,12 @@
 *	Date: September, 2012													  *
 *******************************************************************************/
 
+package com.mishra;
+
 import java.io.*;
 import javax.servlet.*;  //package for GenericServlet
 import javax.servlet.http.*;  //package for HttpServlet
 import java.util.*;
-import com.mishra.*;
 
 public class LoginServlet extends HttpServlet {
    private String Username, Password;
