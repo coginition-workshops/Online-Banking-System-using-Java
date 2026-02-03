@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Database Migration Report: SQL Server to PostgreSQL</title>
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #1e40af;
+            --success-color: #16a34a;
+            --warning-color: #d97706;
+            --danger-color: #dc2626;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-color: #1e293b;
+            --border-color: #e2e8f0;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 3rem 2rem;
+            margin-bottom: 2rem;
+            border-radius: 12px;
+        }
+        
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        header p {
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+        
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            border: 1px solid var(--border-color);
+        }
+        
+        .card h2 {
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--border-color);
+        }
+        
+        .card h3 {
+            color: var(--secondary-color);
+            margin: 1.5rem 0 0.75rem 0;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+        }
+        
+        th, td {
+            padding: 0.75rem 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        th {
+            background-color: var(--bg-color);
+            font-weight: 600;
+            color: var(--secondary-color);
+        }
+        
+        tr:hover {
+            background-color: var(--bg-color);
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+        
+        .badge-success {
+            background-color: #dcfce7;
+            color: var(--success-color);
+        }
+        
+        .badge-warning {
+            background-color: #fef3c7;
+            color: var(--warning-color);
+        }
+        
+        .badge-danger {
+            background-color: #fee2e2;
+            color: var(--danger-color);
+        }
+        
+        .badge-info {
+            background-color: #dbeafe;
+            color: var(--primary-color);
+        }
+        
+        .schema-comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+        
+        @media (max-width: 768px) {
+            .schema-comparison {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .schema-box {
+            background: var(--bg-color);
+            border-radius: 8px;
+            padding: 1rem;
+            border: 1px solid var(--border-color);
+        }
+        
+        .schema-box h4 {
+            margin-bottom: 0.75rem;
+            color: var(--text-color);
+        }
+        
+        .schema-box.old {
+            border-left: 4px solid var(--danger-color);
+        }
+        
+        .schema-box.new {
+            border-left: 4px solid var(--success-color);
+        }
+        
+        pre {
+            background: #1e293b;
+            color: #e2e8f0;
+            padding: 1rem;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-size: 0.875rem;
+            line-height: 1.5;
+        }
+        
+        code {
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+        }
+        
+        .inline-code {
+            background: var(--bg-color);
+            padding: 0.125rem 0.375rem;
+            border-radius: 4px;
+            font-size: 0.875rem;
+            color: var(--secondary-color);
+        }
+        
+        .improvement-list {
+            list-style: none;
+        }
+        
+        .improvement-list li {
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+        }
+        
+        .improvement-list li:last-child {
+            border-bottom: none;
+        }
+        
+        .improvement-list .icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 0.875rem;
+        }
+        
+        .improvement-list .icon.success {
+            background: #dcfce7;
+            color: var(--success-color);
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+        
+        .stat-card {
+            background: var(--bg-color);
+            padding: 1.25rem;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .stat-card .value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+        
+        .stat-card .label {
+            color: #64748b;
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+        }
+        
+        .timeline {
+            position: relative;
+            padding-left: 2rem;
+        }
+        
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--border-color);
+        }
+        
+        .timeline-item {
+            position: relative;
+            padding-bottom: 1.5rem;
+        }
+        
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -2rem;
+            top: 0.25rem;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            border: 2px solid white;
+        }
+        
+        .timeline-item h4 {
+            color: var(--text-color);
+            margin-bottom: 0.25rem;
+        }
+        
+        .timeline-item p {
+            color: #64748b;
+            font-size: 0.875rem;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 2rem;
+            color: #64748b;
+            font-size: 0.875rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Database Migration Report</h1>
+            <p>Online Banking System: SQL Server to PostgreSQL Migration</p>
+        </header>
+
+        <div class="card">
+            <h2>Migration Overview</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="value">4</div>
+                    <div class="label">Tables Migrated</div>
+                </div>
+                <div class="stat-card">
+                    <div class="value">4</div>
+                    <div class="label">Flyway Scripts</div>
+                </div>
+                <div class="stat-card">
+                    <div class="value">4</div>
+                    <div class="label">Microservices</div>
+                </div>
+                <div class="stat-card">
+                    <div class="value">Java 21</div>
+                    <div class="label">Target Version</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Schema Comparison</h2>
+            
+            <h3>Users Table (formerly Account)</h3>
+            <div class="schema-comparison">
+                <div class="schema-box old">
+                    <h4>SQL Server (Original)</h4>
+                    <pre><code>Account Table:
+├── Username varchar(50) PK
+├── Password varchar(50)
+└── Name varchar(50)</code></pre>
+                </div>
+                <div class="schema-box new">
+                    <h4>PostgreSQL (New)</h4>
+                    <pre><code>users:
+├── id UUID PK
+├── username VARCHAR(50) UNIQUE
+├── password VARCHAR(255)
+├── name VARCHAR(100)
+├── email VARCHAR(255) UNIQUE
+├── enabled BOOLEAN
+├── created_at TIMESTAMPTZ
+└── updated_at TIMESTAMPTZ</code></pre>
+                </div>
+            </div>
+
+            <h3>Checking Accounts Table</h3>
+            <div class="schema-comparison">
+                <div class="schema-box old">
+                    <h4>SQL Server (Original)</h4>
+                    <pre><code>CheckingAccount:
+├── CheckingAccountNumber varchar(50) PK
+├── CustomerName varchar(50)
+├── Balance float
+└── CustomerID varchar(50) FK</code></pre>
+                </div>
+                <div class="schema-box new">
+                    <h4>PostgreSQL (New)</h4>
+                    <pre><code>checking_accounts:
+├── id UUID PK
+├── account_number VARCHAR(20) UNIQUE
+├── customer_name VARCHAR(100)
+├── customer_id UUID
+├── balance NUMERIC(19,4)
+├── status VARCHAR(20)
+├── created_at TIMESTAMPTZ
+└── updated_at TIMESTAMPTZ</code></pre>
+                </div>
+            </div>
+
+            <h3>Savings Accounts Table</h3>
+            <div class="schema-comparison">
+                <div class="schema-box old">
+                    <h4>SQL Server (Original)</h4>
+                    <pre><code>SavingAccount:
+├── SavingAccountNumber varchar(50) PK
+├── CustomerName varchar(50)
+├── Balance float
+├── InterestRate float
+└── CustomerID varchar(50) FK</code></pre>
+                </div>
+                <div class="schema-box new">
+                    <h4>PostgreSQL (New)</h4>
+                    <pre><code>savings_accounts:
+├── id UUID PK
+├── account_number VARCHAR(20) UNIQUE
+├── customer_name VARCHAR(100)
+├── customer_id UUID
+├── balance NUMERIC(19,4)
+├── interest_rate NUMERIC(5,4)
+├── status VARCHAR(20)
+├── created_at TIMESTAMPTZ
+└── updated_at TIMESTAMPTZ</code></pre>
+                </div>
+            </div>
+
+            <h3>Transactions Table</h3>
+            <div class="schema-comparison">
+                <div class="schema-box old">
+                    <h4>SQL Server (Original)</h4>
+                    <pre><code>Transactions:
+├── TransactionNumber varchar(50) PK
+├── TransactionType varchar(50)
+├── TransactionAmount float
+├── TransactionTime varchar(50)
+├── TransactionDate varchar(50)
+├── FromAccount varchar(50)
+├── ToAccount varchar(50)
+└── CustomerID varchar(50) FK</code></pre>
+                </div>
+                <div class="schema-box new">
+                    <h4>PostgreSQL (New)</h4>
+                    <pre><code>transactions:
+├── id UUID PK
+├── transaction_number VARCHAR(20) UNIQUE
+├── transaction_type VARCHAR(20)
+├── amount NUMERIC(19,4)
+├── from_account VARCHAR(20)
+├── to_account VARCHAR(20)
+├── customer_id UUID
+├── description VARCHAR(255)
+├── status VARCHAR(20)
+├── transaction_time TIMESTAMPTZ
+└── created_at TIMESTAMPTZ</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Data Type Improvements</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Original Type</th>
+                        <th>New Type</th>
+                        <th>Reason</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code class="inline-code">varchar(50)</code> for PK</td>
+                        <td><code class="inline-code">UUID</code></td>
+                        <td>Better security, prevents enumeration attacks</td>
+                        <td><span class="badge badge-success">Improved</span></td>
+                    </tr>
+                    <tr>
+                        <td><code class="inline-code">float</code> for money</td>
+                        <td><code class="inline-code">NUMERIC(19,4)</code></td>
+                        <td>Precise monetary calculations, no rounding errors</td>
+                        <td><span class="badge badge-success">Improved</span></td>
+                    </tr>
+                    <tr>
+                        <td><code class="inline-code">varchar(50)</code> for dates</td>
+                        <td><code class="inline-code">TIMESTAMP WITH TIME ZONE</code></td>
+                        <td>Proper date/time handling with timezone support</td>
+                        <td><span class="badge badge-success">Improved</span></td>
+                    </tr>
+                    <tr>
+                        <td><code class="inline-code">varchar(50)</code> for password</td>
+                        <td><code class="inline-code">VARCHAR(255)</code></td>
+                        <td>Accommodate BCrypt hashes (60+ characters)</td>
+                        <td><span class="badge badge-success">Improved</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card">
+            <h2>Security Improvements</h2>
+            <ul class="improvement-list">
+                <li>
+                    <span class="icon success">&#10003;</span>
+                    <div>
+                        <strong>Password Hashing</strong>
+                        <p>Passwords are now stored as BCrypt hashes instead of plaintext. The original system stored passwords in plain varchar(50) fields, which is a critical security vulnerability.</p>
+                    </div>
+                </li>
+                <li>
+                    <span class="icon success">&#10003;</span>
+                    <div>
+                        <strong>UUID Primary Keys</strong>
+                        <p>All tables now use UUID primary keys instead of sequential or user-provided strings. This prevents enumeration attacks and provides better distribution for sharding.</p>
+                    </div>
+                </li>
+                <li>
+                    <span class="icon success">&#10003;</span>
+                    <div>
+                        <strong>Account Security Flags</strong>
+                        <p>Added enabled, account_non_expired, account_non_locked, and credentials_non_expired flags for comprehensive account security management.</p>
+                    </div>
+                </li>
+                <li>
+                    <span class="icon success">&#10003;</span>
+                    <div>
+                        <strong>Parameterized Queries</strong>
+                        <p>Spring Data JPA uses parameterized queries, eliminating SQL injection vulnerabilities present in the original string concatenation approach.</p>
+                    </div>
+                </li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h2>Flyway Migration Scripts</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Service</th>
+                        <th>Migration File</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="badge badge-info">account-service</span></td>
+                        <td><code class="inline-code">V1__create_users_table.sql</code></td>
+                        <td>Creates users table with UUID PK, BCrypt password support, and audit fields</td>
+                    </tr>
+                    <tr>
+                        <td><span class="badge badge-info">banking-service</span></td>
+                        <td><code class="inline-code">V1__create_checking_account_table.sql</code></td>
+                        <td>Creates checking_accounts table with NUMERIC balance and status tracking</td>
+                    </tr>
+                    <tr>
+                        <td><span class="badge badge-info">banking-service</span></td>
+                        <td><code class="inline-code">V2__create_savings_account_table.sql</code></td>
+                        <td>Creates savings_accounts table with interest rate support</td>
+                    </tr>
+                    <tr>
+                        <td><span class="badge badge-info">transaction-service</span></td>
+                        <td><code class="inline-code">V1__create_transactions_table.sql</code></td>
+                        <td>Creates transactions table with sequence-based numbering and proper timestamps</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card">
+            <h2>Microservices Architecture</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Service</th>
+                        <th>Port</th>
+                        <th>Responsibility</th>
+                        <th>Database Tables</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>API Gateway</strong></td>
+                        <td>8080</td>
+                        <td>Request routing, authentication</td>
+                        <td>None</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Account Service</strong></td>
+                        <td>8081</td>
+                        <td>User registration, authentication, profile management</td>
+                        <td>users</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Banking Service</strong></td>
+                        <td>8082</td>
+                        <td>Account operations (open, deposit, withdraw, transfer)</td>
+                        <td>checking_accounts, savings_accounts</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Transaction Service</strong></td>
+                        <td>8083</td>
+                        <td>Transaction recording and inquiry</td>
+                        <td>transactions</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card">
+            <h2>Quick Start Guide</h2>
+            <div class="timeline">
+                <div class="timeline-item">
+                    <h4>1. Start PostgreSQL</h4>
+                    <p><code class="inline-code">docker-compose up -d postgres</code></p>
+                </div>
+                <div class="timeline-item">
+                    <h4>2. Build the Project</h4>
+                    <p><code class="inline-code">./mvnw clean install</code></p>
+                </div>
+                <div class="timeline-item">
+                    <h4>3. Start All Services</h4>
+                    <p><code class="inline-code">docker-compose up -d</code></p>
+                </div>
+                <div class="timeline-item">
+                    <h4>4. Verify Migration</h4>
+                    <p><code class="inline-code">docker exec -it banking-postgres psql -U banking_user -d online_banking -c "\dt"</code></p>
+                </div>
+                <div class="timeline-item">
+                    <h4>5. Access Swagger UI</h4>
+                    <p>Open <code class="inline-code">http://localhost:8080/swagger-ui.html</code> in your browser</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Configuration</h2>
+            <h3>PostgreSQL Connection</h3>
+            <pre><code>spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/online_banking
+    username: banking_user
+    password: banking_password
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+  flyway:
+    enabled: true
+    baseline-on-migrate: true</code></pre>
+        </div>
+
+        <footer>
+            <p>Online Banking System - Database Migration Report</p>
+            <p>Generated for Spring Boot 3.2 with Java 21 and PostgreSQL 16</p>
+        </footer>
+    </div>
+</body>
+</html>
