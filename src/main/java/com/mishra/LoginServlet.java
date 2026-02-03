@@ -3,52 +3,43 @@
 *	Date: September, 2012													  *
 *******************************************************************************/
 
+package com.mishra;
+
 import java.io.*;
-import javax.servlet.*;  //package for GenericServlet
-import javax.servlet.http.*;  //package for HttpServlet
-import java.util.*;
-import com.mishra.*;
+import jakarta.servlet.*;
+import jakarta.servlet.http.*;
 
 public class LoginServlet extends HttpServlet {
    private String Username, Password;
    private PrintWriter output;
 
-   //a method called automatically to initialize the servlet
+   @Override
    public void init( ServletConfig config ) throws ServletException
    {
       super.init( config );
-      Username = new String("");
-      Password = new String("");
+      Username = "";
+      Password = "";
    }
 
-   //a method included in class HttpServlet to respond
-   //to post requests from a client.
+   @Override
    public void doGet ( HttpServletRequest req, HttpServletResponse res )
       throws ServletException, IOException
    {	doPost(req, res);
    }
 
-   //a method included in class HttpServlet to respond
-   //to post requests from a client.
+   @Override
    public void doPost ( HttpServletRequest req, HttpServletResponse res )
       throws ServletException, IOException
    {
-      //obtains a character-based output stream that enables
-      //text data to be sent to the client
       output = res.getWriter();
-
-      //specifies the MIME type of the response to the browser
       res.setContentType( "text/html" );
 
-      //returns the value associated with a parameter sent to
-      //the servlet as part of a post request
       Username = req.getParameter( "UserName" );
       Password = req.getParameter( "PassWord" );
       Account Acct = new Account(Username, Password);
       String CustomerName = Acct.signIn();
-      if (!CustomerName.equals("")){
+      if (CustomerName != null && !CustomerName.equals("")){
 		  System.out.println("login username=" + Username);
-          //showSuccess();
           req.setAttribute("Username", Username);
 		  req.setAttribute("CustomerName", CustomerName);
 		  req.getRequestDispatcher("/CSCI6810/afterlogin.jsp").forward(req, res);
@@ -56,9 +47,10 @@ public class LoginServlet extends HttpServlet {
            output.println("login failed");
    }
 
-
-   //this "cleanup" method is called when a servlet is terminated by the server
+   @Override
    public void destroy() {
-       output.close();
+       if (output != null) {
+           output.close();
+       }
    }
 }

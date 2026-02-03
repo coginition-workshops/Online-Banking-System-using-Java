@@ -55,13 +55,13 @@ public class DBConnection {
 	                   currentRow.addElement(rs.getString(i));
 	                   break;
 	              case Types.INTEGER:
-	                   currentRow.addElement(new Long(rs.getLong(i)));
+	                   currentRow.addElement(Long.valueOf(rs.getLong(i)));
 	                   break;
 	              case Types.DOUBLE:
-	              	   currentRow.addElement(new Double(rs.getDouble(i)));
+	              	   currentRow.addElement(Double.valueOf(rs.getDouble(i)));
 	                   break;
 	              case Types.FLOAT:
-	              	   currentRow.addElement(new Float(rs.getFloat(i)));
+	              	   currentRow.addElement(Float.valueOf(rs.getFloat(i)));
 	                   break;
 	              default:
 	                   System.out.println("Type was: "+ rsmd.getColumnTypeName(i));

@@ -3,50 +3,40 @@
 *	Date: September, 2012													  *
 *******************************************************************************/
 
+package com.mishra;
+
 import java.io.*;
-import javax.servlet.*;  //package for GenericServlet
-import javax.servlet.http.*;  //package for HttpServlet
-import java.util.*;
-//import Course.Java.ProSample.*;
-import com.mishra.*;
+import jakarta.servlet.*;
+import jakarta.servlet.http.*;
 
 public class SignUpServlet extends HttpServlet {
    private String Username, Password, Re_enterPassword, CustomerName;
    private PrintWriter output;
 
-   //a method called automatically to initialize the servlet
+   @Override
    public void init( ServletConfig config )
       throws ServletException
    {
       super.init( config );
-      Username = new String("");
-      Password = new String("");
-      Re_enterPassword = new String("");
-      CustomerName = new String("");
-
+      Username = "";
+      Password = "";
+      Re_enterPassword = "";
+      CustomerName = "";
    }
 
-   //a method included in class HttpServlet to respond
-   //to post requests from a client.
+   @Override
    public void doGet ( HttpServletRequest req, HttpServletResponse res )
       throws ServletException, IOException
    {	doPost(req, res);
    }
 
-   //a method included in class HttpServlet to respond
-   //to post requests from a client.
+   @Override
    public void doPost ( HttpServletRequest req, HttpServletResponse res )
       throws ServletException, IOException
    {
-      //obtains a character-based output stream that enables
-      //text data to be sent to the client
       output = res.getWriter();
-
-      //specifies the MIME type of the response to the browser
       res.setContentType( "text/html" );
 
-      //returns the value associated with a parameter sent to
-      //the servlet as part of a post request
       Username = req.getParameter( "UsernameField" );
       Password = req.getParameter( "PasswordField" );
       Re_enterPassword = req.getParameter( "RePasswordField" );
@@ -110,8 +100,10 @@ public class SignUpServlet extends HttpServlet {
 		output.println(Buf.toString());
    }
 
-   //this "cleanup" method is called when a servlet is terminated by the server
+   @Override
    public void destroy() {
-       output.close();
+       if (output != null) {
+           output.close();
+       }
    }
 }

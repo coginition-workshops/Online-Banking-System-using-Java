@@ -4,15 +4,12 @@
 *******************************************************************************/
 package com.mishra;
 
-import java.lang.*; //including Java packages used by this program
 import java.sql.*;
 import java.util.Random;
 import java.time.format.DateTimeFormatter;
-import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.LocalDate;
-import java.util.*;
-import com.mishra.*;
+import java.util.Vector;
 
 public class Transaction
 {   //Instance Variables
