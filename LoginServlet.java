@@ -4,8 +4,8 @@
 *******************************************************************************/
 
 import java.io.*;
-import javax.servlet.*;  //package for GenericServlet
-import javax.servlet.http.*;  //package for HttpServlet
+import javax.servlet.*;
+import javax.servlet.http.*;
 import java.util.*;
 import com.mishra.*;
 
@@ -13,52 +13,55 @@ public class LoginServlet extends HttpServlet {
    private String Username, Password;
    private PrintWriter output;
 
-   //a method called automatically to initialize the servlet
-   public void init( ServletConfig config ) throws ServletException
-   {
-      super.init( config );
+   public void init(ServletConfig config) throws ServletException {
+      super.init(config);
       Username = new String("");
       Password = new String("");
    }
 
-   //a method included in class HttpServlet to respond
-   //to post requests from a client.
-   public void doGet ( HttpServletRequest req, HttpServletResponse res )
-      throws ServletException, IOException
-   {	doPost(req, res);
+   public void doGet(HttpServletRequest req, HttpServletResponse res)
+      throws ServletException, IOException {
+      doPost(req, res);
    }
 
-   //a method included in class HttpServlet to respond
-   //to post requests from a client.
-   public void doPost ( HttpServletRequest req, HttpServletResponse res )
-      throws ServletException, IOException
-   {
-      //obtains a character-based output stream that enables
-      //text data to be sent to the client
+   public void doPost(HttpServletRequest req, HttpServletResponse res)
+      throws ServletException, IOException {
+      
+      DatadogTracer.Span span = DatadogTracer.startHttpSpan("POST", "/login");
+      long startTime = System.currentTimeMillis();
+      
       output = res.getWriter();
+      res.setContentType("text/html");
 
-      //specifies the MIME type of the response to the browser
-      res.setContentType( "text/html" );
-
-      //returns the value associated with a parameter sent to
-      //the servlet as part of a post request
-      Username = req.getParameter( "UserName" );
-      Password = req.getParameter( "PassWord" );
+      Username = req.getParameter("UserName");
+      Password = req.getParameter("PassWord");
+      
+      span.setTag("user.username", Username != null ? Username : "unknown");
+      
       Account Acct = new Account(Username, Password);
       String CustomerName = Acct.signIn();
-      if (!CustomerName.equals("")){
-		  System.out.println("login username=" + Username);
-          //showSuccess();
+      
+      long durationMs = System.currentTimeMillis() - startTime;
+      
+      if (!CustomerName.equals("")) {
+          DatadogMetrics.recordLoginAttempt(Username, true);
+          DatadogTracer.finishHttpSpan(200);
+          
           req.setAttribute("Username", Username);
-		  req.setAttribute("CustomerName", CustomerName);
-		  req.getRequestDispatcher("/CSCI6810/afterlogin.jsp").forward(req, res);
-      }else
-           output.println("login failed");
+          req.setAttribute("CustomerName", CustomerName);
+          req.getRequestDispatcher("/CSCI6810/afterlogin.jsp").forward(req, res);
+      } else {
+          DatadogMetrics.recordLoginAttempt(Username, false);
+          DatadogTracer.setSpanError("authentication_failed", "Invalid credentials");
+          DatadogTracer.finishHttpSpan(401);
+          
+          output.println("login failed");
+      }
    }
 
-
-   //this "cleanup" method is called when a servlet is terminated by the server
    public void destroy() {
-       output.close();
+       if (output != null) {
+           output.close();
+       }
    }
 }

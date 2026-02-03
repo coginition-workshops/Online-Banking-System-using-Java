@@ -4,59 +4,54 @@
 *******************************************************************************/
 
 import java.io.*;
-import javax.servlet.*;  //package for GenericServlet
-import javax.servlet.http.*;  //package for HttpServlet
+import javax.servlet.*;
+import javax.servlet.http.*;
 import java.util.*;
-//import Course.Java.ProSample.*;
 import com.mishra.*;
 
 public class SignUpServlet extends HttpServlet {
    private String Username, Password, Re_enterPassword, CustomerName;
    private PrintWriter output;
 
-   //a method called automatically to initialize the servlet
-   public void init( ServletConfig config )
-      throws ServletException
-   {
-      super.init( config );
+   public void init(ServletConfig config) throws ServletException {
+      super.init(config);
       Username = new String("");
       Password = new String("");
       Re_enterPassword = new String("");
       CustomerName = new String("");
-
    }
 
-   //a method included in class HttpServlet to respond
-   //to post requests from a client.
-   public void doGet ( HttpServletRequest req, HttpServletResponse res )
-      throws ServletException, IOException
-   {	doPost(req, res);
+   public void doGet(HttpServletRequest req, HttpServletResponse res)
+      throws ServletException, IOException {
+      doPost(req, res);
    }
 
-   //a method included in class HttpServlet to respond
-   //to post requests from a client.
-   public void doPost ( HttpServletRequest req, HttpServletResponse res )
-      throws ServletException, IOException
-   {
-      //obtains a character-based output stream that enables
-      //text data to be sent to the client
+   public void doPost(HttpServletRequest req, HttpServletResponse res)
+      throws ServletException, IOException {
+      
+      DatadogTracer.Span span = DatadogTracer.startHttpSpan("POST", "/signup");
+      
       output = res.getWriter();
+      res.setContentType("text/html");
 
-      //specifies the MIME type of the response to the browser
-      res.setContentType( "text/html" );
-
-      //returns the value associated with a parameter sent to
-      //the servlet as part of a post request
-      Username = req.getParameter( "UsernameField" );
-      Password = req.getParameter( "PasswordField" );
-      Re_enterPassword = req.getParameter( "RePasswordField" );
-      CustomerName = req.getParameter( "NameField" );
+      Username = req.getParameter("UsernameField");
+      Password = req.getParameter("PasswordField");
+      Re_enterPassword = req.getParameter("RePasswordField");
+      CustomerName = req.getParameter("NameField");
+      
+      span.setTag("user.username", Username != null ? Username : "unknown");
 
       Account Acct = new Account(Username, Password, Re_enterPassword, CustomerName);
-      if (Acct.signUp())
+      if (Acct.signUp()) {
+           DatadogMetrics.recordSignupAttempt(Username, true);
+           DatadogTracer.finishHttpSpan(200);
            showSuccess();
-      else
+      } else {
+           DatadogMetrics.recordSignupAttempt(Username, false);
+           DatadogTracer.setSpanError("signup_failed", "Account creation failed - existing or invalid username");
+           DatadogTracer.finishHttpSpan(400);
            output.println("Account creation failed because of existing username or invalid username. Please try again!");
+      }
    }
 
    public void showSuccess()
