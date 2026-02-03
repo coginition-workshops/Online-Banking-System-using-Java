@@ -12,22 +12,44 @@ public class DBConnection {
 
     private Connection connection;
     private String URL;
+    private static final int MAX_RETRY_ATTEMPTS = 3;
+    private static final int RETRY_DELAY_MS = 1000;
 
     public DBConnection() {
-        //URL = "jdbc:odbc:JavaClass";
-        URL ="jdbc:sqlserver://127.0.0.1:1433;databaseName=JavaClass;integratedSecurity=true;";//"user=tang;password=;
+        URL ="jdbc:sqlserver://127.0.0.1:1433;databaseName=JavaClass;integratedSecurity=true;";
         connection = null;
-
     }
 
     public Connection openConn() {
+        return openConnWithRetry(MAX_RETRY_ATTEMPTS);
+    }
+
+    private Connection openConnWithRetry(int remainingAttempts) {
         try {
-            //Class.forName("sun.jdbc.odbc.JdbcOdbcDriver");
             Class.forName("com.microsoft.sqlserver.jdbc.SQLServerDriver");
             connection = DriverManager.getConnection(URL);
-            //connection = DriverManager.getConnection(URL, "tang", "xxxxxx");
+            if (connection == null || connection.isClosed()) {
+                throw new SQLException("Failed to establish database connection");
+            }
         }
-        catch ( Exception e ) {
+        catch (SQLException e) {
+            System.err.println("Database connection error (attempt " + (MAX_RETRY_ATTEMPTS - remainingAttempts + 1) + "): " + e.getMessage());
+            if (remainingAttempts > 1) {
+                try {
+                    Thread.sleep(RETRY_DELAY_MS);
+                } catch (InterruptedException ie) {
+                    Thread.currentThread().interrupt();
+                }
+                return openConnWithRetry(remainingAttempts - 1);
+            }
+            connection = null;
+        }
+        catch (ClassNotFoundException e) {
+            System.err.println("Database driver not found: " + e.getMessage());
+            connection = null;
+        }
+        catch (Exception e) {
+            System.err.println("Unexpected error during database connection: " + e.getMessage());
             e.printStackTrace();
             connection = null;
         }
@@ -35,11 +57,43 @@ public class DBConnection {
     }
 
     public void closeConn() {
-        try {
-            connection.close();
+        if (connection != null) {
+            try {
+                if (!connection.isClosed()) {
+                    connection.close();
+                }
+            }
+            catch (SQLException e) {
+                System.err.println("Error closing database connection: " + e.getMessage());
+            }
         }
-        catch( Exception e ) {
-           System.err.println ("Can't close the database connection.");
+    }
+
+    public static void closeQuietly(Statement stmt) {
+        if (stmt != null) {
+            try {
+                stmt.close();
+            } catch (SQLException e) {
+                System.err.println("Error closing statement: " + e.getMessage());
+            }
+        }
+    }
+
+    public static void closeQuietly(ResultSet rs) {
+        if (rs != null) {
+            try {
+                rs.close();
+            } catch (SQLException e) {
+                System.err.println("Error closing result set: " + e.getMessage());
+            }
+        }
+    }
+
+    public boolean isConnectionValid() {
+        try {
+            return connection != null && !connection.isClosed() && connection.isValid(5);
+        } catch (SQLException e) {
+            return false;
         }
     }
 

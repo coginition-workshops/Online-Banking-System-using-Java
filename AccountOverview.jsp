@@ -6,56 +6,85 @@
 -->
 <%@ page import="java.io.*" %>
 <%@ page import="java.util.*" %>
-<%@ page import="java.lang.*" %>
-<%@ page import="Com.Gandhi.*;" %>
+<%@ page import="com.mishra.*" %>
+<%@ page errorPage="error.jsp" %>
 
 <%
-String UName = new String("");
-	UName = request.getParameter( "UserID" );
-	//out.println("Your username is " + UName);
-			
-	String Name = new String("");
-	Name = request.getParameter("CustomerName");
-	//out.println("Your customername is " + Name);
-	
-	
-	CheckingAccount ca;
-	SavingsAccount sa;
-	ca = new CheckingAccount();
-	ca.getAccountInfo(UName);
-	sa = new SavingsAccount();
-        sa.getAccountInfo(UName);
-	
+String UName = request.getParameter("UserID");
+String Name = request.getParameter("CustomerName");
+String errorMessage = "";
+String checkingAcctNum = "N/A";
+String savingAcctNum = "N/A";
+float checkingBalance = 0;
+float savingBalance = 0;
+
+try {
+    if (UName == null || UName.trim().isEmpty()) {
+        errorMessage = "User ID is required. Please log in again.";
+    } else {
+        CheckingAccount ca = new CheckingAccount();
+        String caNum = ca.getAccno(UName);
+        if (caNum != null && !caNum.isEmpty() && caNum.length() >= 4) {
+            checkingAcctNum = caNum.substring(caNum.length() - 4);
+            checkingBalance = ca.getBalance();
+            if (checkingBalance < 0) {
+                checkingBalance = 0;
+            }
+        } else if (ca.getLastError() != null && !ca.getLastError().isEmpty()) {
+            errorMessage = ca.getLastError();
+        }
+        
+        SavingAccount sa = new SavingAccount();
+        String saNum = sa.getAccno(UName);
+        if (saNum != null && !saNum.isEmpty() && saNum.length() >= 4) {
+            savingAcctNum = saNum.substring(saNum.length() - 4);
+            savingBalance = sa.getBalance();
+            if (savingBalance < 0) {
+                savingBalance = 0;
+            }
+        } else if (sa.getLastError() != null && !sa.getLastError().isEmpty() && errorMessage.isEmpty()) {
+            errorMessage = sa.getLastError();
+        }
+    }
+} catch (Exception e) {
+    errorMessage = "An error occurred while loading account information. Please try again.";
+    System.err.println("AccountOverview error: " + e.getMessage());
+    e.printStackTrace();
+}
 %>
 
-<HTML><HEAD></HEAD>
-<BODY>
-    <FORM NAME="AccountOverviewForm" ACTION="" METHOD ="POST">
-        <INPUT TYPE='hidden' NAME='UserID' VALUE='<%=request.getParameter("UserID")%>'>
+<!DOCTYPE html>
+<html>
+<head><title>Account Overview</title></head>
+<body bgcolor='#F1F1FD'>
+    <% if (!errorMessage.isEmpty()) { %>
+        <p align='center' style='color: #cc0000;'><%= errorMessage %></p>
+    <% } %>
+    
+    <form name="AccountOverviewForm" action="" method="POST">
+        <input type='hidden' name='UserID' value='<%= UName != null ? UName : "" %>'>
+        <input type='hidden' name='CustomerName' value='<%= Name != null ? Name : "" %>'>
 
-        <TABLE cellPadding=3 ALIGN='center'>
-
-            <TR bgcolor='#F1F1FD'>
-                <td> Account Type</td>
-		<td> Account Number</td>
-          	<td> Balance</td>
-            </TR>
-            <TR bgcolor='#F1F1FD'>
-	        <td><%= "Checking Account" %></td> 
-		<td><%= ca.getAccountNumber().substring(ca.getAccountNumber().length()-4) %></td>
-		<td><%= ca.getBalanceValue() %></td>
-            </TR>
-            <TR bgcolor='#F1F1FD'>
-	    	<td><%= "Saving Account" %></td> 
-		<td><%= sa.getSavingsAccountNumber().substring(sa.getSavingsAccountNumber().length()-4) %></td>
-		<td><%= sa.getBalanceValue() %></td>
-            </TR>
-            </TABLE><BR>
-		<CENTER><INPUT TYPE="SUBMIT" NAME='submitBNTN' VALUE='Refresh'></CENTER><BR>
-		
-	</FORM>
-
-	</BODY>
-	</HTML>
-<SCRIPT LANGUAGE='JavaScript'>
-</SCRIPT>
+        <table cellPadding='3' align='center'>
+            <tr bgcolor='#F1F1FD'>
+                <td>Account Type</td>
+                <td>Account Number</td>
+                <td>Balance</td>
+            </tr>
+            <tr bgcolor='#F1F1FD'>
+                <td>Checking Account</td>
+                <td>****<%= checkingAcctNum %></td>
+                <td>$<%= String.format("%.2f", checkingBalance) %></td>
+            </tr>
+            <tr bgcolor='#F1F1FD'>
+                <td>Saving Account</td>
+                <td>****<%= savingAcctNum %></td>
+                <td>$<%= String.format("%.2f", savingBalance) %></td>
+            </tr>
+        </table>
+        <br>
+        <center><input type="submit" name='submitBNTN' value='Refresh'></center>
+        <br>
+    </form>
+</body>
+</html>

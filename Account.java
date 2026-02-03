@@ -5,135 +5,197 @@
 
 package com.mishra;
 
-import java.lang.*; //including Java packages used by this program
 import java.sql.*;
-import com.mishra.*;
 
 public class Account
 {
 	private String Username, Password, Password1, Name;
+	private String lastError;
 
 	public Account(String UN, String PassW, String PassW1, String NM) {
-		Username = UN;
-		Password = PassW;
-		Password1 = PassW1;
-		Name = NM;
+		Username = UN != null ? UN : "";
+		Password = PassW != null ? PassW : "";
+		Password1 = PassW1 != null ? PassW1 : "";
+		Name = NM != null ? NM : "";
+		lastError = "";
 	}
 
 	public Account(String UN, String PassW) {
-		Username = UN;
-		Password = PassW;
+		Username = UN != null ? UN : "";
+		Password = PassW != null ? PassW : "";
+		Name = "";
+		lastError = "";
+	}
+
+	public String getLastError() {
+		return lastError;
 	}
 
     public boolean signUp() {
 		boolean done = !Username.equals("") && !Password.equals("") && !Password1.equals("") && Password.equals(Password1);
+		if (!done) {
+			lastError = "Invalid input: Username, password required, and passwords must match";
+			return false;
+		}
+
+		DBConnection ToDB = null;
+		Statement Stmt = null;
+		ResultSet Rslt = null;
+
 		try {
-		    if (done) {
-		        DBConnection ToDB = new DBConnection(); //Have a connection to the DB
-		        Connection DBConn = ToDB.openConn();
-		        Statement Stmt = DBConn.createStatement();
-		        String SQL_Command = "SELECT Username FROM Account WHERE Username ='"+Username+"'"; //SQL query command
-		        ResultSet Rslt = Stmt.executeQuery(SQL_Command); //Inquire if the username exsits.
-		        done = done && !Rslt.next();
-		        if (done) {
-				    SQL_Command = "INSERT INTO Account(Username, Password, Name) VALUES ('"+Username+ "','"+Password+"','"+Name+"')"; //Save the username, password and Name
-				    Stmt.executeUpdate(SQL_Command);
-			    }
-			    Stmt.close();
-			    ToDB.closeConn();
+			ToDB = new DBConnection();
+			Connection DBConn = ToDB.openConn();
+			if (DBConn == null) {
+				lastError = "Unable to connect to database. Please try again later.";
+				return false;
+			}
+
+			Stmt = DBConn.createStatement();
+			String SQL_Command = "SELECT Username FROM Account WHERE Username ='"+Username+"'";
+			Rslt = Stmt.executeQuery(SQL_Command);
+			
+			if (Rslt.next()) {
+				lastError = "Username already exists";
+				done = false;
+			} else {
+				SQL_Command = "INSERT INTO Account(Username, Password, Name) VALUES ('"+Username+ "','"+Password+"','"+Name+"')";
+				Stmt.executeUpdate(SQL_Command);
+				done = true;
 			}
 		}
-	    catch(java.sql.SQLException e)
-	    {         done = false;
-				 System.out.println("SQLException: " + e);
-				 while (e != null)
-				 {   System.out.println("SQLState: " + e.getSQLState());
-					 System.out.println("Message: " + e.getMessage());
-					 System.out.println("Vendor: " + e.getErrorCode());
-					 e = e.getNextException();
-					 System.out.println("");
-				 }
-	    }
-	    catch (java.lang.Exception e)
-	    {         done = false;
-				 System.out.println("Exception: " + e);
-				 e.printStackTrace ();
-	    }
-	    return done;
+		catch(SQLException e) {
+			done = false;
+			lastError = "Database error during sign up: " + e.getMessage();
+			logSQLException(e);
+		}
+		catch (Exception e) {
+			done = false;
+			lastError = "Unexpected error during sign up: " + e.getMessage();
+			System.err.println("Exception: " + e);
+			e.printStackTrace();
+		}
+		finally {
+			DBConnection.closeQuietly(Rslt);
+			DBConnection.closeQuietly(Stmt);
+			if (ToDB != null) {
+				ToDB.closeConn();
+			}
+		}
+		return done;
 	}
-  public String signIn()
-  {
-		boolean done = !Username.equals("") && !Password.equals("");
-		try
-		{
-		    if (done)
-		    {
-		        DBConnection ToDB = new DBConnection(); //Have a connection to the DB
-		        Connection DBConn = ToDB.openConn();
-		        Statement Stmt = DBConn.createStatement();
-		        String SQL_Command = "SELECT Name FROM Account WHERE Username ='"+Username+ "'AND Password ='"+Password+"'"; //SQL query command
-		        ResultSet Rslt = Stmt.executeQuery(SQL_Command); //Inquire if the username and password exsits.
-		        done = done && Rslt.next();
-		        if (done)
-		        {
-				     Name=Rslt.getString(1);
-			    }
-			    Stmt.close();
-			    ToDB.closeConn();
+
+	public String signIn() {
+		if (Username == null || Username.equals("") || Password == null || Password.equals("")) {
+			lastError = "Username and password are required";
+			return "";
+		}
+
+		DBConnection ToDB = null;
+		Statement Stmt = null;
+		ResultSet Rslt = null;
+		String resultName = "";
+
+		try {
+			ToDB = new DBConnection();
+			Connection DBConn = ToDB.openConn();
+			if (DBConn == null) {
+				lastError = "Unable to connect to database. Please try again later.";
+				return "";
 			}
 
-	    }
-	    catch(java.sql.SQLException e)
-	    {         done = false;
-				 System.out.println("SQLException: " + e);
-				 while (e != null)
-				 {   System.out.println("SQLState: " + e.getSQLState());
-					 System.out.println("Message: " + e.getMessage());
-					 System.out.println("Vendor: " + e.getErrorCode());
-					 e = e.getNextException();
-					 System.out.println("");
-				 }
-	    }
-	    catch (java.lang.Exception e)
-	    {         done = false;
-				 System.out.println("Exception: " + e);
-				 e.printStackTrace ();
-	    }
-	    return Name;
-	}
-
-	public boolean changePassword(String NewPassword) {	//5
-		boolean done = false;
-		try {		//20
-		        DBConnection ToDB = new DBConnection(); //Have a connection to the DB
-		        Connection DBConn = ToDB.openConn();
-		        Statement Stmt = DBConn.createStatement();
-		        String SQL_Command = "SELECT * FROM Account WHERE Username ='"+Username+ "'AND Password ='"+Password+"'"; //SQL query command
-		        ResultSet Rslt = Stmt.executeQuery(SQL_Command); //Inquire if the username exsits.
-		        if (Rslt.next()) {
-				    SQL_Command = "UPDATE Account SET Password='"+NewPassword+"' WHERE Username ='"+Username+"'"; //Save the username, password and Name
-				    Stmt.executeUpdate(SQL_Command);
-			        Stmt.close();
-			        ToDB.closeConn();
-                    done=true;
+			Stmt = DBConn.createStatement();
+			String SQL_Command = "SELECT Name FROM Account WHERE Username ='"+Username+ "' AND Password ='"+Password+"'";
+			Rslt = Stmt.executeQuery(SQL_Command);
+			
+			if (Rslt.next()) {
+				resultName = Rslt.getString(1);
+				if (resultName == null) {
+					resultName = "";
 				}
+			} else {
+				lastError = "Invalid username or password";
+			}
 		}
-	    catch(java.sql.SQLException e)		//5
-	    {         done = false;
-				 System.out.println("SQLException: " + e);
-				 while (e != null)
-				 {   System.out.println("SQLState: " + e.getSQLState());
-					 System.out.println("Message: " + e.getMessage());
-					 System.out.println("Vendor: " + e.getErrorCode());
-					 e = e.getNextException();
-					 System.out.println("");
-				 }
-	    }
-	    catch (java.lang.Exception e)
-	    {         done = false;
-				 System.out.println("Exception: " + e);
-				 e.printStackTrace ();
-	    }
-	    return done;
+		catch(SQLException e) {
+			lastError = "Database error during sign in: " + e.getMessage();
+			logSQLException(e);
+			resultName = "";
+		}
+		catch (Exception e) {
+			lastError = "Unexpected error during sign in: " + e.getMessage();
+			System.err.println("Exception: " + e);
+			e.printStackTrace();
+			resultName = "";
+		}
+		finally {
+			DBConnection.closeQuietly(Rslt);
+			DBConnection.closeQuietly(Stmt);
+			if (ToDB != null) {
+				ToDB.closeConn();
+			}
+		}
+		return resultName;
+	}
+
+	public boolean changePassword(String NewPassword) {
+		if (NewPassword == null || NewPassword.equals("")) {
+			lastError = "New password cannot be empty";
+			return false;
+		}
+
+		DBConnection ToDB = null;
+		Statement Stmt = null;
+		ResultSet Rslt = null;
+		boolean done = false;
+
+		try {
+			ToDB = new DBConnection();
+			Connection DBConn = ToDB.openConn();
+			if (DBConn == null) {
+				lastError = "Unable to connect to database. Please try again later.";
+				return false;
+			}
+
+			Stmt = DBConn.createStatement();
+			String SQL_Command = "SELECT * FROM Account WHERE Username ='"+Username+ "' AND Password ='"+Password+"'";
+			Rslt = Stmt.executeQuery(SQL_Command);
+			
+			if (Rslt.next()) {
+				SQL_Command = "UPDATE Account SET Password='"+NewPassword+"' WHERE Username ='"+Username+"'";
+				Stmt.executeUpdate(SQL_Command);
+				done = true;
+			} else {
+				lastError = "Current password is incorrect";
+			}
+		}
+		catch(SQLException e) {
+			done = false;
+			lastError = "Database error during password change: " + e.getMessage();
+			logSQLException(e);
+		}
+		catch (Exception e) {
+			done = false;
+			lastError = "Unexpected error during password change: " + e.getMessage();
+			System.err.println("Exception: " + e);
+			e.printStackTrace();
+		}
+		finally {
+			DBConnection.closeQuietly(Rslt);
+			DBConnection.closeQuietly(Stmt);
+			if (ToDB != null) {
+				ToDB.closeConn();
+			}
+		}
+		return done;
+	}
+
+	private void logSQLException(SQLException e) {
+		System.err.println("SQLException: " + e);
+		while (e != null) {
+			System.err.println("SQLState: " + e.getSQLState());
+			System.err.println("Message: " + e.getMessage());
+			System.err.println("Vendor: " + e.getErrorCode());
+			e = e.getNextException();
+		}
 	}
 }

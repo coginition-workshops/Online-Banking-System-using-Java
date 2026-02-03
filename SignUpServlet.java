@@ -4,114 +4,136 @@
 *******************************************************************************/
 
 import java.io.*;
-import javax.servlet.*;  //package for GenericServlet
-import javax.servlet.http.*;  //package for HttpServlet
-import java.util.*;
-//import Course.Java.ProSample.*;
+import javax.servlet.*;
+import javax.servlet.http.*;
 import com.mishra.*;
 
 public class SignUpServlet extends HttpServlet {
-   private String Username, Password, Re_enterPassword, CustomerName;
-   private PrintWriter output;
+   private static final long serialVersionUID = 1L;
 
-   //a method called automatically to initialize the servlet
-   public void init( ServletConfig config )
-      throws ServletException
-   {
-      super.init( config );
-      Username = new String("");
-      Password = new String("");
-      Re_enterPassword = new String("");
-      CustomerName = new String("");
-
+   public void init(ServletConfig config) throws ServletException {
+      super.init(config);
    }
 
-   //a method included in class HttpServlet to respond
-   //to post requests from a client.
-   public void doGet ( HttpServletRequest req, HttpServletResponse res )
-      throws ServletException, IOException
-   {	doPost(req, res);
+   public void doGet(HttpServletRequest req, HttpServletResponse res)
+      throws ServletException, IOException {
+      doPost(req, res);
    }
 
-   //a method included in class HttpServlet to respond
-   //to post requests from a client.
-   public void doPost ( HttpServletRequest req, HttpServletResponse res )
-      throws ServletException, IOException
-   {
-      //obtains a character-based output stream that enables
-      //text data to be sent to the client
-      output = res.getWriter();
+   public void doPost(HttpServletRequest req, HttpServletResponse res)
+      throws ServletException, IOException {
+      
+      res.setContentType("text/html");
+      PrintWriter output = res.getWriter();
 
-      //specifies the MIME type of the response to the browser
-      res.setContentType( "text/html" );
+      try {
+         String Username = req.getParameter("UsernameField");
+         String Password = req.getParameter("PasswordField");
+         String Re_enterPassword = req.getParameter("RePasswordField");
+         String CustomerName = req.getParameter("NameField");
 
-      //returns the value associated with a parameter sent to
-      //the servlet as part of a post request
-      Username = req.getParameter( "UsernameField" );
-      Password = req.getParameter( "PasswordField" );
-      Re_enterPassword = req.getParameter( "RePasswordField" );
-      CustomerName = req.getParameter( "NameField" );
+         if (Username == null || Username.trim().isEmpty()) {
+            showErrorPage(output, "Username is required", "Please enter a username.");
+            return;
+         }
 
-      Account Acct = new Account(Username, Password, Re_enterPassword, CustomerName);
-      if (Acct.signUp())
-           showSuccess();
-      else
-           output.println("Account creation failed because of existing username or invalid username. Please try again!");
+         if (Password == null || Password.trim().isEmpty()) {
+            showErrorPage(output, "Password is required", "Please enter a password.");
+            return;
+         }
+
+         if (Re_enterPassword == null || Re_enterPassword.trim().isEmpty()) {
+            showErrorPage(output, "Password confirmation is required", "Please re-enter your password.");
+            return;
+         }
+
+         if (!Password.equals(Re_enterPassword)) {
+            showErrorPage(output, "Passwords do not match", "Please ensure both passwords are the same.");
+            return;
+         }
+
+         if (CustomerName == null || CustomerName.trim().isEmpty()) {
+            showErrorPage(output, "Name is required", "Please enter your full name.");
+            return;
+         }
+
+         Account Acct = new Account(Username.trim(), Password, Re_enterPassword, CustomerName.trim());
+         if (Acct.signUp()) {
+            showSuccess(output, Username.trim());
+         } else {
+            String errorMsg = Acct.getLastError();
+            if (errorMsg == null || errorMsg.isEmpty()) {
+               errorMsg = "Account creation failed. Username may already exist.";
+            }
+            showErrorPage(output, "Sign Up Failed", errorMsg);
+         }
+      } catch (Exception e) {
+         System.err.println("Error during sign up: " + e.getMessage());
+         e.printStackTrace();
+         showErrorPage(output, "System Error", "An unexpected error occurred. Please try again later.");
+      }
    }
 
-   public void showSuccess()
-   {
-        StringBuffer Buf = new StringBuffer();
-		Buf.append("<HTML><HEAD></HEAD>\n");
-		Buf.append("<BODY bgcolor='#F1F1FD'>\n");
-		Buf.append("<h4 ALIGN='center'>Congratulations! You have an account with us. Thank you! You can login now.</h4>\n");
-			Buf.append("<FORM NAME=\"LoginPage\" ACTION=\"/LoginSrvlet\" METHOD =\"POST\">\n");
-
-			   Buf.append("<TABLE cellPadding='3' ALIGN='center'>\n");
-					Buf.append("<TR bgcolor='#ECFAEB'>\n");
-					   Buf.append("<TD>USERNAME:</TD>\n");
-					  Buf.append("<TD>\n");
-						  Buf.append("<INPUT TYPE='text' NAME='UserName' Value=\""+Username+"\" SIZE='15' focused>\n");
-					  Buf.append("</TD>\n");
-					Buf.append("</TR>\n");
-
-					Buf.append("<TR bgcolor='#ECFAEB'>\n");
-					  Buf.append("<TD>PASSWORD:</TD>\n");
-					  Buf.append("<TD>\n");
-						   Buf.append("<INPUT TYPE='password' NAME='PassWord' Value='' SIZE='15'>\n");
-						   Buf.append("<INPUT TYPE='button' NAME='submitBTN' VALUE='Login' onClick=\"checkInputs()\">\n");
-					  Buf.append("</TD>\n");
-					Buf.append("</TR>\n");
-				Buf.append("</TABLE>\n");
-
-		   Buf.append("</FORM>\n");
-		Buf.append("</BODY>\n");
-
-		Buf.append("<SCRIPT LANGUAGE=\"JavaScript\">\n");
-		   Buf.append("function checkInputs()\n");
-		   Buf.append("{\n");
-			   Buf.append("var Prompts = \"\";\n");
-			   Buf.append("Username = window.document.LoginPage.UserName.value;\n");
-			   Buf.append("Password = window.document.LoginPage.PassWord.value;\n");
-			   Buf.append("if (Username == \"\" || Password == \"\") {\n");
-				  Buf.append("if (Username == \"\")\n");
-					 Buf.append("Prompts +=\"Please enter your username!\\n\";\n");
-				  Buf.append("if (Password == \"\")\n");
-					 Buf.append("Prompts +=\"Please enter your password!\\n\";\n");
-				  Buf.append("if (Prompts != \"\")\n");
-					 Buf.append("window.alert(Prompts);\n");
-			   Buf.append("} else {\n");
-				  Buf.append("document.LoginPage.submit();\n");
-			   Buf.append("}\n");
-		   Buf.append("}\n");
-
-		Buf.append("</SCRIPT>\n");
-		Buf.append("</HTML>\n");
-		output.println(Buf.toString());
+   private void showSuccess(PrintWriter output, String Username) {
+      StringBuilder Buf = new StringBuilder();
+      Buf.append("<!DOCTYPE html>\n");
+      Buf.append("<html><head><title>Sign Up Successful</title></head>\n");
+      Buf.append("<body bgcolor='#F1F1FD'>\n");
+      Buf.append("<h4 align='center'>Congratulations! You have an account with us. Thank you! You can login now.</h4>\n");
+      Buf.append("<form name='LoginPage' action='/OnlineLoginServlet' method='POST'>\n");
+      Buf.append("<table cellPadding='3' align='center'>\n");
+      Buf.append("<tr bgcolor='#ECFAEB'>\n");
+      Buf.append("<td>USERNAME:</td>\n");
+      Buf.append("<td><input type='text' name='UserName' value='").append(escapeHtml(Username)).append("' size='15'></td>\n");
+      Buf.append("</tr>\n");
+      Buf.append("<tr bgcolor='#ECFAEB'>\n");
+      Buf.append("<td>PASSWORD:</td>\n");
+      Buf.append("<td>\n");
+      Buf.append("<input type='password' name='PassWord' value='' size='15'>\n");
+      Buf.append("<input type='button' name='submitBTN' value='Login' onclick='checkInputs()'>\n");
+      Buf.append("</td>\n");
+      Buf.append("</tr>\n");
+      Buf.append("</table>\n");
+      Buf.append("</form>\n");
+      Buf.append("<script type='text/javascript'>\n");
+      Buf.append("function checkInputs() {\n");
+      Buf.append("  var Prompts = '';\n");
+      Buf.append("  var Username = document.LoginPage.UserName.value;\n");
+      Buf.append("  var Password = document.LoginPage.PassWord.value;\n");
+      Buf.append("  if (Username === '' || Password === '') {\n");
+      Buf.append("    if (Username === '') Prompts += 'Please enter your username!\\n';\n");
+      Buf.append("    if (Password === '') Prompts += 'Please enter your password!\\n';\n");
+      Buf.append("    if (Prompts !== '') window.alert(Prompts);\n");
+      Buf.append("  } else {\n");
+      Buf.append("    document.LoginPage.submit();\n");
+      Buf.append("  }\n");
+      Buf.append("}\n");
+      Buf.append("</script>\n");
+      Buf.append("</body></html>\n");
+      output.println(Buf.toString());
    }
 
-   //this "cleanup" method is called when a servlet is terminated by the server
+   private void showErrorPage(PrintWriter output, String title, String message) {
+      StringBuilder html = new StringBuilder();
+      html.append("<!DOCTYPE html>\n");
+      html.append("<html><head><title>").append(title).append("</title></head>\n");
+      html.append("<body bgcolor='#F1F1FD'>\n");
+      html.append("<h3 align='center' style='color: #cc0000;'>").append(title).append("</h3>\n");
+      html.append("<p align='center'>").append(message).append("</p>\n");
+      html.append("<p align='center'><a href='SignUp.html'>Back to Sign Up</a></p>\n");
+      html.append("</body></html>");
+      output.println(html.toString());
+   }
+
+   private String escapeHtml(String input) {
+      if (input == null) return "";
+      return input.replace("&", "&amp;")
+                  .replace("<", "&lt;")
+                  .replace(">", "&gt;")
+                  .replace("\"", "&quot;")
+                  .replace("'", "&#39;");
+   }
+
    public void destroy() {
-       output.close();
    }
 }
