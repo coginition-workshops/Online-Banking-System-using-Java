@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="Online Banking System Test Suite" parallel="classes" thread-count="3">
+    
+    <test name="Authentication Tests">
+        <classes>
+            <class name="com.banking.tests.LoginTest"/>
+            <class name="com.banking.tests.SignUpTest"/>
+        </classes>
+    </test>
+    
+    <test name="Account Operations Tests">
+        <classes>
+            <class name="com.banking.tests.AccountOverviewTest"/>
+            <class name="com.banking.tests.DepositTest"/>
+            <class name="com.banking.tests.WithdrawTest"/>
+            <class name="com.banking.tests.TransferTest"/>
+        </classes>
+    </test>
+    
+    <test name="Transaction Tests">
+        <classes>
+            <class name="com.banking.tests.InquireTransactionsTest"/>
+        </classes>
+    </test>
+    
+</suite>
