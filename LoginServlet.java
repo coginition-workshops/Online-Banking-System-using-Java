@@ -1,64 +1,59 @@
 /******************************************************************************
 *	Program Author: Dr. Yongming Tang for CSCI 6810 Java and the Internet	  *
 *	Date: September, 2012													  *
+*   Updated: Performance improvements - Thread-safe servlet implementation    *
 *******************************************************************************/
 
 import java.io.*;
-import javax.servlet.*;  //package for GenericServlet
-import javax.servlet.http.*;  //package for HttpServlet
-import java.util.*;
+import javax.servlet.*;
+import javax.servlet.http.*;
 import com.mishra.*;
 
 public class LoginServlet extends HttpServlet {
-   private String Username, Password;
-   private PrintWriter output;
 
-   //a method called automatically to initialize the servlet
-   public void init( ServletConfig config ) throws ServletException
-   {
-      super.init( config );
-      Username = new String("");
-      Password = new String("");
+   @Override
+   public void init(ServletConfig config) throws ServletException {
+      super.init(config);
    }
 
-   //a method included in class HttpServlet to respond
-   //to post requests from a client.
-   public void doGet ( HttpServletRequest req, HttpServletResponse res )
-      throws ServletException, IOException
-   {	doPost(req, res);
+   @Override
+   protected void doGet(HttpServletRequest req, HttpServletResponse res)
+         throws ServletException, IOException {
+      doPost(req, res);
    }
 
-   //a method included in class HttpServlet to respond
-   //to post requests from a client.
-   public void doPost ( HttpServletRequest req, HttpServletResponse res )
-      throws ServletException, IOException
-   {
-      //obtains a character-based output stream that enables
-      //text data to be sent to the client
-      output = res.getWriter();
+   @Override
+   protected void doPost(HttpServletRequest req, HttpServletResponse res)
+         throws ServletException, IOException {
 
-      //specifies the MIME type of the response to the browser
-      res.setContentType( "text/html" );
+      res.setContentType("text/html");
 
-      //returns the value associated with a parameter sent to
-      //the servlet as part of a post request
-      Username = req.getParameter( "UserName" );
-      Password = req.getParameter( "PassWord" );
-      Account Acct = new Account(Username, Password);
-      String CustomerName = Acct.signIn();
-      if (!CustomerName.equals("")){
-		  System.out.println("login username=" + Username);
-          //showSuccess();
-          req.setAttribute("Username", Username);
-		  req.setAttribute("CustomerName", CustomerName);
-		  req.getRequestDispatcher("/CSCI6810/afterlogin.jsp").forward(req, res);
-      }else
-           output.println("login failed");
+      String username = req.getParameter("UserName");
+      String password = req.getParameter("PassWord");
+
+      if (username == null || username.isEmpty() || password == null || password.isEmpty()) {
+         try (PrintWriter output = res.getWriter()) {
+            output.println("Username and password are required");
+         }
+         return;
+      }
+
+      Account acct = new Account(username, password);
+      String customerName = acct.signIn();
+
+      if (customerName != null && !customerName.isEmpty()) {
+         System.out.println("login username=" + username);
+         req.setAttribute("Username", username);
+         req.setAttribute("CustomerName", customerName);
+         req.getRequestDispatcher("/CSCI6810/afterlogin.jsp").forward(req, res);
+      } else {
+         try (PrintWriter output = res.getWriter()) {
+            output.println("login failed");
+         }
+      }
    }
 
-
-   //this "cleanup" method is called when a servlet is terminated by the server
+   @Override
    public void destroy() {
-       output.close();
    }
 }

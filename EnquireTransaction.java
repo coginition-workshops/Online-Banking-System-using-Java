@@ -1,69 +1,80 @@
+/******************************************************************************
+*   Updated: Performance improvements - PreparedStatement, try-with-resources,*
+*            typed collections, removed object creation inside loop           *
+*******************************************************************************/
 package com.mishra;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
 import java.sql.*;
-import com.mishra.*;
 
 public class EnquireTransaction {
-	private String UName, StartDate, EndDate;
-	private Vector C_Names, Rows;
-	public Vector[] FetchTransaction(String Uname,String StartDate,String EndDate) {
-		boolean done = !StartDate.equals("") && !EndDate.equals("");
-		try {
-			Vector C_Names = new Vector();
-			Vector Rows = new Vector();
-			if (done)
-			{
-			  C_Names.addElement("Trans_Number");
-			  C_Names.addElement("Trans_Amount");
-			  C_Names.addElement("Trans_Time");
-			  C_Names.addElement("Trans_Date");
-			  C_Names.addElement("From_Acc");
-			  C_Names.addElement("To_Acc");
-			  C_Names.addElement("Trans_Type");
 
-			  DBConnection ToDB = new DBConnection();
-			  Connection DBConn = ToDB.openConn();
-			  Statement stmt = DBConn.createStatement();
-			  String SQL_Command = " SELECT * FROM Transactions WHERE CustomerID = '"+UName+"' AND TransactionDate BETWEEN '"+StartDate+"' AND '"+EndDate+"'";
-	          ResultSet rslt = stmt.executeQuery(SQL_Command);
-	          ResultSetMetaData rsmd = rslt.getMetaData();
-	          while(rslt.next())
-	          {
-				  DBConnection DC = new DBConnection();
-				  Rows.addElement(DC.getNextRow(rslt,rsmd));
-				  int CN = rsmd.getColumnCount();
-				  for (int i = 0; i<=CN; i++)
-				  {
-					  C_Names.addElement(rsmd.getColumnName(CN));
-				  }
-		  	  }
-		  	  stmt.close();
-		   	  ToDB.closeConn();
-			}
-		}
+    public List<List<Object>> fetchTransaction(String username, String startDate, String endDate) {
+        List<String> columnNames = new ArrayList<>();
+        List<List<Object>> rows = new ArrayList<>();
 
-	 	 	catch(java.sql.SQLException e)
-		 	{done = false;
-		 	 System.out.println("SQLException: " + e);
-		 	 while (e != null)
-		 	 {System.out.println("SQLState: " + e.getSQLState());
-		 		System.out.println("Message: " + e.getMessage());
-		 		System.out.println("Vendor: " + e.getErrorCode());
-		 		e = e.getNextException();
-		 		System.out.println("");
-		 	 }
-		   	}
-		 	catch (java.lang.Exception e)
-		 	{done = false;
-		 	 System.out.println("Exception: " + e);
-		 	 e.printStackTrace ();
-			}
-		Vector[] TransInfo = new Vector[2];
-		TransInfo[0] = C_Names;
-		TransInfo[1] = Rows;
-		return TransInfo;
-}
+        if (startDate == null || startDate.isEmpty() || endDate == null || endDate.isEmpty()) {
+            return rows;
+        }
+
+        columnNames.add("Trans_Number");
+        columnNames.add("Trans_Amount");
+        columnNames.add("Trans_Time");
+        columnNames.add("Trans_Date");
+        columnNames.add("From_Acc");
+        columnNames.add("To_Acc");
+        columnNames.add("Trans_Type");
+
+        String sql = "SELECT * FROM Transactions WHERE CustomerID = ? AND TransactionDate BETWEEN ? AND ?";
+
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            pstmt.setString(1, username);
+            pstmt.setString(2, startDate);
+            pstmt.setString(3, endDate);
+
+            try (ResultSet rs = pstmt.executeQuery()) {
+                ResultSetMetaData rsmd = rs.getMetaData();
+                DBConnection dbHelper = new DBConnection();
+
+                while (rs.next()) {
+                    List<Object> row = dbHelper.getNextRow(rs, rsmd);
+                    rows.add(row);
+                }
+            }
+        } catch (SQLException e) {
+            logSQLException(e);
+        }
+
+        return rows;
+    }
+
+    @Deprecated
+    public Object[] FetchTransaction(String username, String startDate, String endDate) {
+        List<List<Object>> rows = fetchTransaction(username, startDate, endDate);
+
+        List<String> columnNames = new ArrayList<>();
+        columnNames.add("Trans_Number");
+        columnNames.add("Trans_Amount");
+        columnNames.add("Trans_Time");
+        columnNames.add("Trans_Date");
+        columnNames.add("From_Acc");
+        columnNames.add("To_Acc");
+        columnNames.add("Trans_Type");
+
+        return new Object[] { columnNames, rows };
+    }
+
+    private void logSQLException(SQLException e) {
+        System.err.println("SQLException: " + e.getMessage());
+        while (e != null) {
+            System.err.println("SQLState: " + e.getSQLState());
+            System.err.println("Error Code: " + e.getErrorCode());
+            e = e.getNextException();
+        }
+    }
 }
 
 

@@ -1,146 +1,124 @@
 /******************************************************************************
 *	Program Author: Kavita Mishra for CSCI 6810 Java and the Internet	  *
 *	Date: September, 2018													      *
+*   Updated: Performance improvements - UUID generation, PreparedStatement,   *
+*            try-with-resources, typed collections                            *
 *******************************************************************************/
 package com.mishra;
 
-import java.lang.*; //including Java packages used by this program
 import java.sql.*;
-import java.util.Random;
 import java.time.format.DateTimeFormatter;
-import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.LocalDate;
-import java.util.*;
-import com.mishra.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
 
-public class Transaction
-{   //Instance Variables
-	private String TransactionNumber, TransactionType, TransactionTime, TransactionDate, FromAccount, ToAccount, CustomerID;
-	private float Amount = -1;
-	private String Startdate, Enddate;
-	private Vector TransStore = new Vector();
+public class Transaction {
+    private String transactionNumber;
+    private String transactionType;
+    private String transactionTime;
+    private String transactionDate;
+    private String fromAccount;
+    private String toAccount;
+    private String customerID;
+    private float amount = -1;
+    private String startDate;
+    private String endDate;
+    private List<List<String>> transactionStore = new ArrayList<>();
 
+    private static final DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("HH:mm:ss");
+    private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
+    public Transaction(String accountType, String customerID, String amount) {
+        this.toAccount = accountType;
+        this.customerID = customerID;
+        this.amount = Float.parseFloat(amount);
+    }
 
-	public Transaction(String AccountType, String Cust_ID, String Amt){
-		ToAccount = AccountType;
-		CustomerID = Cust_ID;
-		Amount = Float.parseFloat(Amt);
-}
+    public Transaction(String toAccount, String fromAccount, String customerID, String amount, String transactionType) {
+        this.toAccount = toAccount;
+        this.fromAccount = fromAccount;
+        this.customerID = customerID;
+        this.transactionType = transactionType;
+        this.amount = Float.parseFloat(amount);
+    }
 
-	public Transaction(String ToAcc, String FromAcc, String Cust_ID, String Amt, String Trans_type) { //Constructor One with four parameters
-		ToAccount = ToAcc;
-		FromAccount = FromAcc;
-		CustomerID = Cust_ID;
-		TransactionType = Trans_type;
-		Amount = Float.parseFloat(Amt);
-	}
-	public Transaction(String SD, String ED){
+    public Transaction(String startDate, String endDate) {
+        this.startDate = startDate;
+        this.endDate = endDate;
+    }
 
-			Startdate = SD;
-			Enddate = ED;
-		}
+    public String recordTransaction() {
+        transactionNumber = UUID.randomUUID().toString().substring(0, 8);
+        transactionTime = LocalTime.now().format(TIME_FORMATTER);
+        transactionDate = LocalDate.now().format(DATE_FORMATTER);
 
+        String sql = "INSERT INTO Transactions(TransactionNumber, TransactionType, TransactionAmount, " +
+                     "TransactionTime, TransactionDate, FromAccount, ToAccount, CustomerID) " +
+                     "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
 
-	public String recordTransaction() {
-			     boolean done = true;
-						try {
-						    if (done) {
-						        DBConnection ToDB = new DBConnection(); //Have a connection to the DB
-						        Connection DBConn = ToDB.openConn();
-						        Statement Stmt = DBConn.createStatement();
-						        String SQL_Command;
-						        while(done) {
-									Random rand = new Random();
-									int n = rand.nextInt(9999) + 1000;
-									TransactionNumber = Integer.toString(n);
-						        	SQL_Command = "SELECT TransactionNumber FROM Transactions WHERE TransactionNumber ='"+TransactionNumber+"'"; //SQL query command
-						        	ResultSet Rslt = Stmt.executeQuery(SQL_Command); //Inquire if the username exsits.
-						        	done = Rslt.next();
-								}
-						        if (!done) {
-									LocalTime nowTime = java.time.LocalTime.now();
-									LocalDate nowDate = java.time.LocalDate.now();
-									DateTimeFormatter formatterTime = DateTimeFormatter.ofPattern("HH:mm:ss");
-									DateTimeFormatter formatterDate = DateTimeFormatter.ofPattern("yyyy-MM-dd");
-									TransactionTime = nowTime.format(formatterTime);
-									TransactionDate = nowDate.format(formatterDate);
-									//TransactionType = "Deposit";
-								    SQL_Command = "INSERT INTO Transactions(TransactionNumber, TransactionType, TransactionAmount, TransactionTime, TransactionDate, FromAccount, ToAccount, CustomerID)"+
-								                  " VALUES ('"+TransactionNumber+"','"+TransactionType+"','"+Amount+"','"+TransactionTime+"', '"+TransactionDate+"', '"+FromAccount+"', '"+ToAccount+"', '"+CustomerID+"')"; //Save the username, password and Name
-								    Stmt.executeUpdate(SQL_Command);
-							    }
-							    Stmt.close();
-							    ToDB.closeConn();
-							}
-						}
-					    catch(java.sql.SQLException e)
-					    {         done = false;
-								 System.out.println("SQLException: " + e);
-								 while (e != null)
-								 {   System.out.println("SQLState: " + e.getSQLState());
-									 System.out.println("Message: " + e.getMessage());
-									 System.out.println("Vendor: " + e.getErrorCode());
-									 e = e.getNextException();
-									 System.out.println("");
-								 }
-					    }
-					    catch (java.lang.Exception e)
-					    {         done = false;
-								 System.out.println("Exception: " + e);
-								 e.printStackTrace ();
-					    }
-			    return TransactionNumber;
-		}
-		public Vector searchTransaction(String UName){
-						boolean done;
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
-						try {
-							done = !Startdate.equals("") && !Enddate.equals("");
-					        DBConnection ToDB = new DBConnection(); //Have a connection to the DB
-					        Connection DBConn = ToDB.openConn();
-					        Statement Stmt = DBConn.createStatement();
-					        String SQL_Command = "SELECT * FROM Transactions WHERE TransactionDate BETWEEN '"+Startdate+ "' AND '"+Enddate+ "'"; //SQL query command
-					        ResultSet Rslt = Stmt.executeQuery(SQL_Command);
-					        while (Rslt.next()) {
-								Vector Column_Names = new Vector();
+            pstmt.setString(1, transactionNumber);
+            pstmt.setString(2, transactionType);
+            pstmt.setFloat(3, amount);
+            pstmt.setString(4, transactionTime);
+            pstmt.setString(5, transactionDate);
+            pstmt.setString(6, fromAccount);
+            pstmt.setString(7, toAccount);
+            pstmt.setString(8, customerID);
 
-									String TransNumber = Rslt.getString("TransactionNumber");
-									String TransAmount = Rslt.getString("TransactionAmount");
-									String TransType = Rslt.getString("TransactionType");
-									String TransTime = Rslt.getString("TransactionTime");
-									String TransDate = Rslt.getString("TransactionDate");
-									String FromAcc = Rslt.getString("FromAccount");
-									String ToAcc = Rslt.getString("ToAccount");
-									Column_Names.add(0, TransNumber);
-									Column_Names.add(1, TransAmount);
-									Column_Names.add(2, TransType);
-									Column_Names.add(3, TransTime);
-									Column_Names.add(4, TransDate);
-									Column_Names.add(5, FromAcc);
-									Column_Names.add(6, ToAcc);
-									TransStore.add(Column_Names);
-							}
-						}
-					    catch(SQLException e)
-					    {
-								 System.out.println("SQLException: " + e);
-								 while (e != null)
-								 {   System.out.println("SQLState: " + e.getSQLState());
-									 System.out.println("Message: " + e.getMessage());
-									 System.out.println("Vendor: " + e.getErrorCode());
-									 e = e.getNextException();
-									 System.out.println("");
-								 }
-					    }
-					    catch (Exception e)
-					    {
-								 System.out.println("Exception: " + e);
-								 e.printStackTrace ();
-					    }
-					    return TransStore;
-				}
+            pstmt.executeUpdate();
 
+        } catch (SQLException e) {
+            logSQLException(e);
+            return null;
+        }
+        return transactionNumber;
+    }
 
+    public List<List<String>> searchTransaction(String username) {
+        if (startDate == null || startDate.isEmpty() || endDate == null || endDate.isEmpty()) {
+            return transactionStore;
+        }
+
+        String sql = "SELECT TransactionNumber, TransactionAmount, TransactionType, " +
+                     "TransactionTime, TransactionDate, FromAccount, ToAccount " +
+                     "FROM Transactions WHERE TransactionDate BETWEEN ? AND ?";
+
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            pstmt.setString(1, startDate);
+            pstmt.setString(2, endDate);
+
+            try (ResultSet rs = pstmt.executeQuery()) {
+                while (rs.next()) {
+                    List<String> row = new ArrayList<>();
+                    row.add(rs.getString("TransactionNumber"));
+                    row.add(rs.getString("TransactionAmount"));
+                    row.add(rs.getString("TransactionType"));
+                    row.add(rs.getString("TransactionTime"));
+                    row.add(rs.getString("TransactionDate"));
+                    row.add(rs.getString("FromAccount"));
+                    row.add(rs.getString("ToAccount"));
+                    transactionStore.add(row);
+                }
+            }
+        } catch (SQLException e) {
+            logSQLException(e);
+        }
+        return transactionStore;
+    }
+
+    private void logSQLException(SQLException e) {
+        System.err.println("SQLException: " + e.getMessage());
+        while (e != null) {
+            System.err.println("SQLState: " + e.getSQLState());
+            System.err.println("Error Code: " + e.getErrorCode());
+            e = e.getNextException();
+        }
+    }
 }
