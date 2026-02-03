@@ -10,25 +10,25 @@ import java.sql.*;
 
 public class DBConnection {
 
+    private static final BankLogger logger = new BankLogger(DBConnection.class);
     private Connection connection;
     private String URL;
 
     public DBConnection() {
-        //URL = "jdbc:odbc:JavaClass";
-        URL ="jdbc:sqlserver://127.0.0.1:1433;databaseName=JavaClass;integratedSecurity=true;";//"user=tang;password=;
+        URL ="jdbc:sqlserver://127.0.0.1:1433;databaseName=JavaClass;integratedSecurity=true;";
         connection = null;
-
     }
 
     public Connection openConn() {
+        long startTime = System.currentTimeMillis();
         try {
-            //Class.forName("sun.jdbc.odbc.JdbcOdbcDriver");
             Class.forName("com.microsoft.sqlserver.jdbc.SQLServerDriver");
             connection = DriverManager.getConnection(URL);
-            //connection = DriverManager.getConnection(URL, "tang", "xxxxxx");
+            long duration = System.currentTimeMillis() - startTime;
+            logger.debug("Database connection opened in " + duration + "ms");
         }
         catch ( Exception e ) {
-            e.printStackTrace();
+            logger.error("Failed to open database connection: " + e.getMessage(), e);
             connection = null;
         }
         return connection;
@@ -37,36 +37,37 @@ public class DBConnection {
     public void closeConn() {
         try {
             connection.close();
+            logger.debug("Database connection closed");
         }
         catch( Exception e ) {
-           System.err.println ("Can't close the database connection.");
+            logger.error("Failed to close database connection: " + e.getMessage());
         }
     }
 
-     public Vector getNextRow(ResultSet rs,ResultSetMetaData rsmd) throws SQLException
-	 {
-	     Vector currentRow = new Vector();
+    public Vector getNextRow(ResultSet rs,ResultSetMetaData rsmd) throws SQLException
+    {
+        Vector currentRow = new Vector();
 
-	     for(int i=1;i<=rsmd.getColumnCount();i++)
-	         switch(rsmd.getColumnType(i))
-	         {
-	              case Types.VARCHAR:
-	              case Types.LONGVARCHAR:
-	                   currentRow.addElement(rs.getString(i));
-	                   break;
-	              case Types.INTEGER:
-	                   currentRow.addElement(new Long(rs.getLong(i)));
-	                   break;
-	              case Types.DOUBLE:
-	              	   currentRow.addElement(new Double(rs.getDouble(i)));
-	                   break;
-	              case Types.FLOAT:
-	              	   currentRow.addElement(new Float(rs.getFloat(i)));
-	                   break;
-	              default:
-	                   System.out.println("Type was: "+ rsmd.getColumnTypeName(i));
-	          }
+        for(int i=1;i<=rsmd.getColumnCount();i++)
+            switch(rsmd.getColumnType(i))
+            {
+                 case Types.VARCHAR:
+                 case Types.LONGVARCHAR:
+                      currentRow.addElement(rs.getString(i));
+                      break;
+                 case Types.INTEGER:
+                      currentRow.addElement(new Long(rs.getLong(i)));
+                      break;
+                 case Types.DOUBLE:
+                      currentRow.addElement(new Double(rs.getDouble(i)));
+                      break;
+                 case Types.FLOAT:
+                      currentRow.addElement(new Float(rs.getFloat(i)));
+                      break;
+                 default:
+                      logger.debug("Unhandled column type: " + rsmd.getColumnTypeName(i));
+             }
 
-	          return currentRow;
+        return currentRow;
     }
 }

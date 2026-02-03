@@ -4,12 +4,13 @@
 *******************************************************************************/
 package com.mishra;
 
-import java.lang.*; //including Java packages used by this program
+import java.lang.*;
 import java.sql.*;
 import com.mishra.*;
 
 public class SavingAccount
-{   //Instance Variables
+{
+	private static final BankLogger logger = new BankLogger(SavingAccount.class);
 	private String SavingAccountNumber, CustomerName, CustomerID;
 	private float Balance = -1, Amount = -1;
 
@@ -26,228 +27,200 @@ public class SavingAccount
 	public SavingAccount(){
 	}
     public boolean openAcct() {
-	     boolean done = false;
-				try {
-				    if (!done) {
-				        DBConnection ToDB = new DBConnection(); //Have a connection to the DB
-				        Connection DBConn = ToDB.openConn();
-				        Statement Stmt = DBConn.createStatement();
-				        String SQL_Command = "SELECT SavingAccountNumber FROM SavingAccount WHERE SavingAccountNumber ='"+SavingAccountNumber+"'"; //SQL query command
-				        ResultSet Rslt = Stmt.executeQuery(SQL_Command); //Inquire if the username exsits.
-				        done = !Rslt.next();
-				        if (done) {
-						    SQL_Command = "INSERT INTO SavingAccount(SavingAccountNumber, CustomerName, Balance, CustomerID)"+
-						                  " VALUES ('"+SavingAccountNumber+"','"+CustomerName+"','"+Amount+"', '"+CustomerID+"')"; //Save the username, password and Name
-						    Stmt.executeUpdate(SQL_Command);
-					    }
-					    Stmt.close();
-					    ToDB.closeConn();
-					}
-				}
-			    catch(java.sql.SQLException e)
-			    {         done = false;
-						 System.out.println("SQLException: " + e);
-						 while (e != null)
-						 {   System.out.println("SQLState: " + e.getSQLState());
-							 System.out.println("Message: " + e.getMessage());
-							 System.out.println("Vendor: " + e.getErrorCode());
-							 e = e.getNextException();
-							 System.out.println("");
-						 }
-			    }
-			    catch (java.lang.Exception e)
-			    {         done = false;
-						 System.out.println("Exception: " + e);
-						 e.printStackTrace ();
-			    }
-	    return done;
-	}
-	public String getAccno(String C_ID) {  //Method to return a SavingAccount No.
-				try {
-				        DBConnection ToDB = new DBConnection(); //Have a connection to the DB
-				        Connection DBConn = ToDB.openConn();
-				        Statement Stmt = DBConn.createStatement();
-				        String SQL_Command = "SELECT SavingAccountNumber FROM SavingAccount WHERE CustomerID ='"+C_ID+"'";
-				        ResultSet Rslt = Stmt.executeQuery(SQL_Command);
-
-				        while (Rslt.next()) {
-						SavingAccountNumber = Rslt.getString("SavingAccountNumber");
-
-					    }
-					    Stmt.close();
-					    ToDB.closeConn();
-				}
-			    catch(java.sql.SQLException e)
-			    {
-						 System.out.println("SQLException: " + e);
-						 while (e != null)
-						 {   System.out.println("SQLState: " + e.getSQLState());
-							 System.out.println("Message: " + e.getMessage());
-							 System.out.println("Vendor: " + e.getErrorCode());
-							 e = e.getNextException();
-							 System.out.println("");
-						 }
-			    }
-			    return SavingAccountNumber;
-	}
-    public float getBalance() {  //Method to return a SavingAccount balance
+		logger.logOperationStart("openAcct", CustomerID);
+		boolean done = false;
 		try {
-		        DBConnection ToDB = new DBConnection(); //Have a connection to the DB
-		        Connection DBConn = ToDB.openConn();
-		        Statement Stmt = DBConn.createStatement();
-		        String SQL_Command = "SELECT Balance FROM SavingAccount WHERE SavingAccountNumber ='"+SavingAccountNumber+"'"; //SQL query command for Balance
-		        ResultSet Rslt = Stmt.executeQuery(SQL_Command);
-
-		        while (Rslt.next()) {
-					Balance = Rslt.getFloat(1);
-			    }
-			    Stmt.close();
-			    ToDB.closeConn();
+			if (!done) {
+				DBConnection ToDB = new DBConnection();
+				Connection DBConn = ToDB.openConn();
+				Statement Stmt = DBConn.createStatement();
+				String SQL_Command = "SELECT SavingAccountNumber FROM SavingAccount WHERE SavingAccountNumber ='"+SavingAccountNumber+"'";
+				ResultSet Rslt = Stmt.executeQuery(SQL_Command);
+				done = !Rslt.next();
+				if (done) {
+					SQL_Command = "INSERT INTO SavingAccount(SavingAccountNumber, CustomerName, Balance, CustomerID)"+
+					              " VALUES ('"+SavingAccountNumber+"','"+CustomerName+"','"+Amount+"', '"+CustomerID+"')";
+					Stmt.executeUpdate(SQL_Command);
+					logger.logAudit(CustomerID, "SAVING_ACCOUNT_OPENED", "Account " + BankLogger.maskAccountNumber(SavingAccountNumber) + " opened with initial deposit " + BankLogger.maskAmount(Amount));
+					logger.logOperationSuccess("openAcct", CustomerID);
+				} else {
+					logger.logOperationFailure("openAcct", CustomerID, "Account number already exists");
+				}
+				Stmt.close();
+				ToDB.closeConn();
+			}
 		}
-	    catch(java.sql.SQLException e)
-	    {
-				 System.out.println("SQLException: " + e);
-				 while (e != null)
-				 {   System.out.println("SQLState: " + e.getSQLState());
-					 System.out.println("Message: " + e.getMessage());
-					 System.out.println("Vendor: " + e.getErrorCode());
-					 e = e.getNextException();
-					 System.out.println("");
-				 }
-	    }
-	    catch (java.lang.Exception e)
-	    {
-				 System.out.println("Exception: " + e);
-				 e.printStackTrace ();
-	    }
-	    return Balance;
+		catch(java.sql.SQLException e)
+		{
+			done = false;
+			logger.logSQLException("openAcct", e);
+		}
+		catch (java.lang.Exception e)
+		{
+			done = false;
+			logger.logException("openAcct", e);
+		}
+		return done;
+	}
+	public String getAccno(String C_ID) {
+		logger.debug("Fetching saving account number for customer: " + C_ID);
+		try {
+			DBConnection ToDB = new DBConnection();
+			Connection DBConn = ToDB.openConn();
+			Statement Stmt = DBConn.createStatement();
+			String SQL_Command = "SELECT SavingAccountNumber FROM SavingAccount WHERE CustomerID ='"+C_ID+"'";
+			ResultSet Rslt = Stmt.executeQuery(SQL_Command);
+
+			while (Rslt.next()) {
+				SavingAccountNumber = Rslt.getString("SavingAccountNumber");
+			}
+			Stmt.close();
+			ToDB.closeConn();
+			logger.debug("Found saving account: " + BankLogger.maskAccountNumber(SavingAccountNumber));
+		}
+		catch(java.sql.SQLException e)
+		{
+			logger.logSQLException("getAccno", e);
+		}
+		return SavingAccountNumber;
+	}
+    public float getBalance() {
+		logger.debug("Fetching balance for saving account: " + BankLogger.maskAccountNumber(SavingAccountNumber));
+		try {
+			DBConnection ToDB = new DBConnection();
+			Connection DBConn = ToDB.openConn();
+			Statement Stmt = DBConn.createStatement();
+			String SQL_Command = "SELECT Balance FROM SavingAccount WHERE SavingAccountNumber ='"+SavingAccountNumber+"'";
+			ResultSet Rslt = Stmt.executeQuery(SQL_Command);
+
+			while (Rslt.next()) {
+				Balance = Rslt.getFloat(1);
+			}
+			Stmt.close();
+			ToDB.closeConn();
+		}
+		catch(java.sql.SQLException e)
+		{
+			logger.logSQLException("getBalance", e);
+		}
+		catch (java.lang.Exception e)
+		{
+			logger.logException("getBalance", e);
+		}
+		return Balance;
 	}
 
-    public float getBalance(String SaveAcctNumber) {  //Method to return a SavingAccount balance
+    public float getBalance(String SaveAcctNumber) {
+		logger.debug("Fetching balance for saving account: " + BankLogger.maskAccountNumber(SaveAcctNumber));
 		try {
-		        DBConnection ToDB = new DBConnection(); //Have a connection to the DB
-		        Connection DBConn = ToDB.openConn();
-		        Statement Stmt = DBConn.createStatement();
-		        String SQL_Command = "SELECT Balance FROM SavingAccount WHERE SavingAccountNumber ='"+SaveAcctNumber+"'"; //SQL query command for Balance
-		        ResultSet Rslt = Stmt.executeQuery(SQL_Command);
+			DBConnection ToDB = new DBConnection();
+			Connection DBConn = ToDB.openConn();
+			Statement Stmt = DBConn.createStatement();
+			String SQL_Command = "SELECT Balance FROM SavingAccount WHERE SavingAccountNumber ='"+SaveAcctNumber+"'";
+			ResultSet Rslt = Stmt.executeQuery(SQL_Command);
 
-		        while (Rslt.next()) {
-					Balance = Rslt.getFloat(1);
-			    }
-			    Stmt.close();
-			    ToDB.closeConn();
+			while (Rslt.next()) {
+				Balance = Rslt.getFloat(1);
+			}
+			Stmt.close();
+			ToDB.closeConn();
 		}
-	    catch(java.sql.SQLException e)
-	    {
-				 System.out.println("SQLException: " + e);
-				 while (e != null)
-				 {   System.out.println("SQLState: " + e.getSQLState());
-					 System.out.println("Message: " + e.getMessage());
-					 System.out.println("Vendor: " + e.getErrorCode());
-					 e = e.getNextException();
-					 System.out.println("");
-				 }
-	    }
-	    catch (java.lang.Exception e)
-	    {
-				 System.out.println("Exception: " + e);
-				 e.printStackTrace ();
-	    }
-	    return Balance;
+		catch(java.sql.SQLException e)
+		{
+			logger.logSQLException("getBalance", e);
+		}
+		catch (java.lang.Exception e)
+		{
+			logger.logException("getBalance", e);
+		}
+		return Balance;
 	}
 	public boolean deposit(String C_ID){
+		logger.logOperationStart("deposit", C_ID);
+		boolean done= !SavingAccountNumber.equals("") && !CustomerID.equals("");
 
-				boolean done= !SavingAccountNumber.equals("") && !CustomerID.equals("");
-
-				try{
-					if(done){
-						DBConnection DBconn = new DBConnection();
-						Connection conn = DBconn.openConn();
-						Statement stat = conn.createStatement();
-						String SQL_Command = "SELECT Balance FROM SavingAccount WHERE SavingAccountNumber = '"+SavingAccountNumber+"' AND CustomerID ='"+C_ID+"'";
-						System.out.println(SQL_Command);
-						ResultSet reslt = stat.executeQuery(SQL_Command);
-
-						while (reslt.next()) {
-						 Balance = reslt.getFloat(1);
-						}
-						Balance = Balance + Amount;
-
-						SQL_Command = "UPDATE SavingAccount SET Balance = '" + Balance + "' WHERE SavingAccountNumber = '"+SavingAccountNumber+"'";
-						System.out.println(SQL_Command);
-						stat.executeUpdate(SQL_Command);
-						stat.close();
-						DBconn.closeConn();
-						}
-					}
-
-				catch (SQLException e){
-					System.out.println("SQLException" + e);
-					done= false;
-					System.out.println("SQLExceptionState" + e.getSQLState());
-					System.out.println("message" + e.getMessage());
-					System.out.println("vendor" + e.getErrorCode());
-					e.getNextException();
-					System.out.println("");
-				}
-
-				catch (java.lang.Exception e){
-
-					System.out.println("Exception" + e);
-					e.printStackTrace();
-				}
-
-				return done;
+		if (!done) {
+			logger.logOperationFailure("deposit", C_ID, "Invalid account number or customer ID");
+			return done;
 		}
-		public boolean Withdraw(String C_ID){
 
-				boolean done = !SavingAccountNumber.equals("") && !CustomerID.equals("") && !(Balance == 0);
+		try{
+			if(done){
+				DBConnection DBconn = new DBConnection();
+				Connection conn = DBconn.openConn();
+				Statement stat = conn.createStatement();
+				String SQL_Command = "SELECT Balance FROM SavingAccount WHERE SavingAccountNumber = '"+SavingAccountNumber+"' AND CustomerID ='"+C_ID+"'";
+				logger.debug("Executing deposit query for account: " + BankLogger.maskAccountNumber(SavingAccountNumber));
+				ResultSet reslt = stat.executeQuery(SQL_Command);
 
-				try{
-					if(done){
-						DBConnection DBconn = new DBConnection();
-						Connection Conn = DBconn.openConn();
-						Statement Stat = Conn.createStatement();
-
-						String SQL_Command = "SELECT Balance FROM SavingAccount WHERE SavingAccountNumber = '"+SavingAccountNumber+"' AND CustomerID= '"+C_ID+"' ";
-						System.out.println(SQL_Command);
-						ResultSet rslt = Stat.executeQuery(SQL_Command);
-						while (rslt.next())
-						{
-							 Balance = rslt.getFloat(1);
-						}
-						if (Balance>=Amount) {
-							Balance = Balance - Amount;
-							SQL_Command = "UPDATE SavingAccount SET Balance = '"+Balance+"' WHERE  SavingAccountNumber = '"+SavingAccountNumber+"'";
-							System.out.println(SQL_Command);
-							Stat.executeUpdate(SQL_Command);
-							Stat.close();
-							DBconn.closeConn();
-
-						}
-
-					}
+				while (reslt.next()) {
+					Balance = reslt.getFloat(1);
 				}
-				catch (java.sql.SQLException e){
+				Balance = Balance + Amount;
 
-					System.out.println("SQLException" + e);
-					while (e != null){
-						System.out.println("SqlExceptionState" + e.getSQLState());
-						System.out.println("Message"+ e.getMessage());
-						System.out.println("Vendor"+ e.getErrorCode());
+				SQL_Command = "UPDATE SavingAccount SET Balance = '" + Balance + "' WHERE SavingAccountNumber = '"+SavingAccountNumber+"'";
+				stat.executeUpdate(SQL_Command);
+				stat.close();
+				DBconn.closeConn();
+				logger.logAudit(C_ID, "DEPOSIT_SAVING", "Deposited " + BankLogger.maskAmount(Amount) + " to account " + BankLogger.maskAccountNumber(SavingAccountNumber));
+				logger.logOperationSuccess("deposit", C_ID);
+			}
+		}
+		catch (SQLException e){
+			done= false;
+			logger.logSQLException("deposit", e);
+		}
+		catch (java.lang.Exception e){
+			done = false;
+			logger.logException("deposit", e);
+		}
 
-						e = e.getNextException();
-						System.out.println("");
+		return done;
+	}
+	public boolean Withdraw(String C_ID){
+		logger.logOperationStart("Withdraw", C_ID);
+		boolean done = !SavingAccountNumber.equals("") && !CustomerID.equals("") && !(Balance == 0);
 
-					}
+		if (!done) {
+			logger.logOperationFailure("Withdraw", C_ID, "Invalid account number, customer ID, or zero balance");
+			return done;
+		}
+
+		try{
+			if(done){
+				DBConnection DBconn = new DBConnection();
+				Connection Conn = DBconn.openConn();
+				Statement Stat = Conn.createStatement();
+
+				String SQL_Command = "SELECT Balance FROM SavingAccount WHERE SavingAccountNumber = '"+SavingAccountNumber+"' AND CustomerID= '"+C_ID+"' ";
+				logger.debug("Executing withdrawal query for account: " + BankLogger.maskAccountNumber(SavingAccountNumber));
+				ResultSet rslt = Stat.executeQuery(SQL_Command);
+				while (rslt.next())
+				{
+					Balance = rslt.getFloat(1);
 				}
-				catch (java.lang.Exception e){
-
-					System.out.println("Exception" + e);
-
-					e.printStackTrace();
-
+				if (Balance>=Amount) {
+					Balance = Balance - Amount;
+					SQL_Command = "UPDATE SavingAccount SET Balance = '"+Balance+"' WHERE  SavingAccountNumber = '"+SavingAccountNumber+"'";
+					Stat.executeUpdate(SQL_Command);
+					Stat.close();
+					DBconn.closeConn();
+					logger.logAudit(C_ID, "WITHDRAW_SAVING", "Withdrew " + BankLogger.maskAmount(Amount) + " from account " + BankLogger.maskAccountNumber(SavingAccountNumber));
+					logger.logOperationSuccess("Withdraw", C_ID);
+				} else {
+					logger.warn("Insufficient balance for withdrawal. Requested: " + BankLogger.maskAmount(Amount) + ", Available: " + BankLogger.maskAmount(Balance));
+					logger.logOperationFailure("Withdraw", C_ID, "Insufficient balance");
 				}
-		       return done;
-		   }
+			}
+		}
+		catch (java.sql.SQLException e){
+			done = false;
+			logger.logSQLException("Withdraw", e);
+		}
+		catch (java.lang.Exception e){
+			done = false;
+			logger.logException("Withdraw", e);
+		}
+		return done;
+	}
 }

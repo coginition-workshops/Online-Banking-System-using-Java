@@ -4,17 +4,16 @@
 *******************************************************************************/
 
 import java.io.*;
-import javax.servlet.*;  //package for GenericServlet
-import javax.servlet.http.*;  //package for HttpServlet
+import javax.servlet.*;
+import javax.servlet.http.*;
 import java.util.*;
-//import Course.Java.ProSample.*;
 import com.mishra.*;
 
 public class SignUpServlet extends HttpServlet {
+   private static final BankLogger logger = new BankLogger(SignUpServlet.class);
    private String Username, Password, Re_enterPassword, CustomerName;
    private PrintWriter output;
 
-   //a method called automatically to initialize the servlet
    public void init( ServletConfig config )
       throws ServletException
    {
@@ -23,40 +22,38 @@ public class SignUpServlet extends HttpServlet {
       Password = new String("");
       Re_enterPassword = new String("");
       CustomerName = new String("");
-
+      logger.info("SignUpServlet initialized");
    }
 
-   //a method included in class HttpServlet to respond
-   //to post requests from a client.
    public void doGet ( HttpServletRequest req, HttpServletResponse res )
       throws ServletException, IOException
-   {	doPost(req, res);
+   {
+      doPost(req, res);
    }
 
-   //a method included in class HttpServlet to respond
-   //to post requests from a client.
    public void doPost ( HttpServletRequest req, HttpServletResponse res )
       throws ServletException, IOException
    {
-      //obtains a character-based output stream that enables
-      //text data to be sent to the client
       output = res.getWriter();
-
-      //specifies the MIME type of the response to the browser
       res.setContentType( "text/html" );
 
-      //returns the value associated with a parameter sent to
-      //the servlet as part of a post request
       Username = req.getParameter( "UsernameField" );
       Password = req.getParameter( "PasswordField" );
       Re_enterPassword = req.getParameter( "RePasswordField" );
       CustomerName = req.getParameter( "NameField" );
 
+      logger.logOperationStart("signup", Username);
+
       Account Acct = new Account(Username, Password, Re_enterPassword, CustomerName);
-      if (Acct.signUp())
+      if (Acct.signUp()) {
+           logger.logAudit(Username, "SIGNUP_SUCCESS", "New account created for: " + CustomerName);
+           logger.logOperationSuccess("signup", Username);
            showSuccess();
-      else
+      } else {
+           logger.logAudit(Username, "SIGNUP_FAILED", "Account creation failed - existing or invalid username");
+           logger.logOperationFailure("signup", Username, "Existing or invalid username");
            output.println("Account creation failed because of existing username or invalid username. Please try again!");
+      }
    }
 
    public void showSuccess()
