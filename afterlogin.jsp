@@ -32,6 +32,7 @@
 <li><A HREF='/CSCI6810/PreDeposit.jsp?UserID=<%=Username%>&CustomerName=<%=Name%>' TARGET='display'>Deposit</A></li>
 <li><A HREF='/CSCI6810/PreTransfer.jsp?UserID=<%=Username%>&CustomerName=<%=Name%>' TARGET='display'>Transfer</A></li>
 <li><A HREF='/CSCI6810/InquireTransactions.jsp?UserID=<%=Username%>&CustomerName=<%=Name%>' TARGET='display'>Inquire Transaction</A></li>
+<li><A HREF='/CSCI6810/CardPayment.jsp?UserID=<%=Username%>&CustomerName=<%=Name%>' TARGET='display'>Card Payment</A></li>
 <li><A HREF='/CSCI6810/' TARGET='display'>Logout</A></li>
 </ul>
 </div>
