@@ -10,6 +10,8 @@ import java.sql.*;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicLong;
 
 public class DBConnection {
 
@@ -30,6 +32,24 @@ public class DBConnection {
     private static String poolURL;
 
     private PooledConnection pooledConnection;
+
+    private static final int FAILURE_THRESHOLD = 5;
+    private static final long OPEN_STATE_TIMEOUT_MS = 30000;
+    private static final long HALF_OPEN_MAX_REQUESTS = 3;
+
+    private static final AtomicInteger failureCount = new AtomicInteger(0);
+    private static final AtomicInteger successCount = new AtomicInteger(0);
+    private static final AtomicLong lastFailureTime = new AtomicLong(0);
+    private static final AtomicLong circuitOpenedTime = new AtomicLong(0);
+    private static final AtomicInteger halfOpenRequests = new AtomicInteger(0);
+
+    public enum CircuitState {
+        CLOSED,
+        OPEN,
+        HALF_OPEN
+    }
+
+    private static volatile CircuitState circuitState = CircuitState.CLOSED;
 
     private static class PooledConnection {
         Connection connection;
@@ -149,7 +169,135 @@ public class DBConnection {
     }
 
     public Connection openConn() {
-        return getConnectionFromPool();
+        if (!canExecute()) {
+            System.err.println("Circuit breaker is OPEN - database requests are blocked");
+            return null;
+        }
+        
+        Connection conn = getConnectionFromPool();
+        if (conn != null) {
+            recordSuccess();
+        } else {
+            recordFailure();
+        }
+        return conn;
+    }
+
+    private boolean canExecute() {
+        CircuitState currentState = getCircuitState();
+        
+        switch (currentState) {
+            case CLOSED:
+                return true;
+                
+            case OPEN:
+                long timeSinceOpened = System.currentTimeMillis() - circuitOpenedTime.get();
+                if (timeSinceOpened >= OPEN_STATE_TIMEOUT_MS) {
+                    transitionToHalfOpen();
+                    return true;
+                }
+                return false;
+                
+            case HALF_OPEN:
+                int currentRequests = halfOpenRequests.incrementAndGet();
+                if (currentRequests <= HALF_OPEN_MAX_REQUESTS) {
+                    return true;
+                }
+                halfOpenRequests.decrementAndGet();
+                return false;
+                
+            default:
+                return false;
+        }
+    }
+
+    private void recordSuccess() {
+        CircuitState currentState = getCircuitState();
+        
+        if (currentState == CircuitState.HALF_OPEN) {
+            int successes = successCount.incrementAndGet();
+            if (successes >= HALF_OPEN_MAX_REQUESTS) {
+                transitionToClosed();
+            }
+        } else if (currentState == CircuitState.CLOSED) {
+            failureCount.set(0);
+        }
+    }
+
+    private void recordFailure() {
+        lastFailureTime.set(System.currentTimeMillis());
+        CircuitState currentState = getCircuitState();
+        
+        if (currentState == CircuitState.HALF_OPEN) {
+            transitionToOpen();
+        } else if (currentState == CircuitState.CLOSED) {
+            int failures = failureCount.incrementAndGet();
+            if (failures >= FAILURE_THRESHOLD) {
+                transitionToOpen();
+            }
+        }
+    }
+
+    private void transitionToOpen() {
+        synchronized (poolLock) {
+            if (circuitState != CircuitState.OPEN) {
+                circuitState = CircuitState.OPEN;
+                circuitOpenedTime.set(System.currentTimeMillis());
+                halfOpenRequests.set(0);
+                successCount.set(0);
+                System.err.println("Circuit breaker OPENED - database requests will be blocked for " + 
+                    (OPEN_STATE_TIMEOUT_MS / 1000) + " seconds");
+            }
+        }
+    }
+
+    private void transitionToHalfOpen() {
+        synchronized (poolLock) {
+            if (circuitState == CircuitState.OPEN) {
+                circuitState = CircuitState.HALF_OPEN;
+                halfOpenRequests.set(0);
+                successCount.set(0);
+                System.out.println("Circuit breaker HALF-OPEN - allowing limited test requests");
+            }
+        }
+    }
+
+    private void transitionToClosed() {
+        synchronized (poolLock) {
+            circuitState = CircuitState.CLOSED;
+            failureCount.set(0);
+            successCount.set(0);
+            halfOpenRequests.set(0);
+            System.out.println("Circuit breaker CLOSED - normal operation resumed");
+        }
+    }
+
+    public static CircuitState getCircuitState() {
+        return circuitState;
+    }
+
+    public static void resetCircuitBreaker() {
+        synchronized (poolLock) {
+            circuitState = CircuitState.CLOSED;
+            failureCount.set(0);
+            successCount.set(0);
+            halfOpenRequests.set(0);
+            circuitOpenedTime.set(0);
+            lastFailureTime.set(0);
+            System.out.println("Circuit breaker manually reset to CLOSED state");
+        }
+    }
+
+    public static int getFailureCount() {
+        return failureCount.get();
+    }
+
+    public static long getLastFailureTime() {
+        return lastFailureTime.get();
+    }
+
+    public static long getCircuitOpenedTime() {
+        return circuitOpenedTime.get();
     }
 
     private Connection getConnectionFromPool() {
