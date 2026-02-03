@@ -1,17 +1,20 @@
 /******************************************************************************
 *	Program Author: Dr. Yongming Tang for CSCI 6810 Java and the Internet	  *
 *	Date: September, 2012													  *
+*	Updated: February 2026 - Migrated to Java 21 and Jakarta EE 10			  *
 *******************************************************************************/
 
+package com.mishra;
+
 import java.io.*;
-import javax.servlet.*;  //package for GenericServlet
-import javax.servlet.http.*;  //package for HttpServlet
+import jakarta.servlet.*;
+import jakarta.servlet.http.*;
 import java.util.*;
-import com.mishra.*;
 
 public class LoginServlet extends HttpServlet {
+   private static final long serialVersionUID = 1L;
    private String Username, Password;
-   private PrintWriter output;
+   private transient PrintWriter output;
 
    //a method called automatically to initialize the servlet
    public void init( ServletConfig config ) throws ServletException
