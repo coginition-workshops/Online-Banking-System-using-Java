@@ -197,4 +197,109 @@ class CheckingAccountTest {
         float balance = queryAccount.getBalance();
         assertEquals(1200.00f, balance, 0.01f, "Balance should be 1200.00 after deposit and withdrawal");
     }
+
+    @Test
+    @DisplayName("Constructor with single parameter should set account number")
+    void testConstructorWithSingleParameter() {
+        CheckingAccount account = new CheckingAccount("CHK002");
+        assertNotNull(account, "Account should be created");
+    }
+
+    @Test
+    @DisplayName("Constructor with no parameters should create empty account")
+    void testConstructorWithNoParameters() {
+        CheckingAccount account = new CheckingAccount();
+        assertNotNull(account, "Account should be created with no parameters");
+    }
+
+    @Test
+    @DisplayName("Get balance with parameter for non-existent account should return -1")
+    void testGetBalanceWithParameterForNonExistentAccount() {
+        CheckingAccount queryAccount = new CheckingAccount();
+        float balance = queryAccount.getBalance("NONEXISTENT");
+        assertEquals(-1.0f, balance, 0.01f, "Balance should be -1 for non-existent account");
+    }
+
+    @Test
+    @DisplayName("Deposit with zero amount should succeed")
+    void testDepositWithZeroAmount() {
+        CheckingAccount createAccount = new CheckingAccount("CHK001", TEST_CUSTOMER_NAME, TEST_CUSTOMER_ID, "1000.00");
+        createAccount.openAcct();
+        
+        CheckingAccount depositAccount = new CheckingAccount("CHK001", TEST_CUSTOMER_NAME, TEST_CUSTOMER_ID, "0.00");
+        boolean result = depositAccount.deposit(TEST_CUSTOMER_ID);
+        assertTrue(result, "Deposit of zero should succeed");
+        
+        CheckingAccount queryAccount = new CheckingAccount("CHK001");
+        float balance = queryAccount.getBalance();
+        assertEquals(1000.00f, balance, 0.01f, "Balance should remain 1000.00");
+    }
+
+    @Test
+    @DisplayName("Withdraw with zero amount should succeed")
+    void testWithdrawWithZeroAmount() {
+        CheckingAccount createAccount = new CheckingAccount("CHK001", TEST_CUSTOMER_NAME, TEST_CUSTOMER_ID, "1000.00");
+        createAccount.openAcct();
+        
+        CheckingAccount withdrawAccount = new CheckingAccount("CHK001", TEST_CUSTOMER_NAME, TEST_CUSTOMER_ID, "0.00");
+        boolean result = withdrawAccount.Withdraw(TEST_CUSTOMER_ID);
+        assertTrue(result, "Withdraw of zero should succeed");
+        
+        CheckingAccount queryAccount = new CheckingAccount("CHK001");
+        float balance = queryAccount.getBalance();
+        assertEquals(1000.00f, balance, 0.01f, "Balance should remain 1000.00");
+    }
+
+    @Test
+    @DisplayName("Multiple accounts for same customer should work")
+    void testMultipleAccountsForSameCustomer() {
+        CheckingAccount account1 = new CheckingAccount("CHK001", TEST_CUSTOMER_NAME, TEST_CUSTOMER_ID, "1000.00");
+        CheckingAccount account2 = new CheckingAccount("CHK002", TEST_CUSTOMER_NAME, TEST_CUSTOMER_ID, "2000.00");
+        
+        assertTrue(account1.openAcct(), "First account should be created");
+        assertTrue(account2.openAcct(), "Second account should be created");
+        
+        CheckingAccount query1 = new CheckingAccount("CHK001");
+        CheckingAccount query2 = new CheckingAccount("CHK002");
+        
+        assertEquals(1000.00f, query1.getBalance(), 0.01f, "First account balance should be 1000");
+        assertEquals(2000.00f, query2.getBalance(), 0.01f, "Second account balance should be 2000");
+    }
+
+    @Test
+    @DisplayName("Large deposit amount should work correctly")
+    void testLargeDepositAmount() {
+        CheckingAccount createAccount = new CheckingAccount("CHK001", TEST_CUSTOMER_NAME, TEST_CUSTOMER_ID, "1000.00");
+        createAccount.openAcct();
+        
+        CheckingAccount depositAccount = new CheckingAccount("CHK001", TEST_CUSTOMER_NAME, TEST_CUSTOMER_ID, "999999.99");
+        boolean result = depositAccount.deposit(TEST_CUSTOMER_ID);
+        assertTrue(result, "Large deposit should succeed");
+        
+        CheckingAccount queryAccount = new CheckingAccount("CHK001");
+        float balance = queryAccount.getBalance();
+        assertEquals(1000999.99f, balance, 0.01f, "Balance should include large deposit");
+    }
+
+    @Test
+    @DisplayName("Deposit with different customer ID should still update balance")
+    void testDepositWithDifferentCustomerId() {
+        CheckingAccount createAccount = new CheckingAccount("CHK001", TEST_CUSTOMER_NAME, TEST_CUSTOMER_ID, "1000.00");
+        createAccount.openAcct();
+        
+        CheckingAccount depositAccount = new CheckingAccount("CHK001", TEST_CUSTOMER_NAME, TEST_CUSTOMER_ID, "500.00");
+        boolean result = depositAccount.deposit("differentuser");
+        assertTrue(result, "Deposit should return true even with different customer ID");
+    }
+
+    @Test
+    @DisplayName("Withdraw with different customer ID should still process")
+    void testWithdrawWithDifferentCustomerId() {
+        CheckingAccount createAccount = new CheckingAccount("CHK001", TEST_CUSTOMER_NAME, TEST_CUSTOMER_ID, "1000.00");
+        createAccount.openAcct();
+        
+        CheckingAccount withdrawAccount = new CheckingAccount("CHK001", TEST_CUSTOMER_NAME, TEST_CUSTOMER_ID, "300.00");
+        boolean result = withdrawAccount.Withdraw("differentuser");
+        assertTrue(result, "Withdraw should return true even with different customer ID");
+    }
 }

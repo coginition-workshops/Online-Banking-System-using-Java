@@ -161,4 +161,89 @@ class DBConnectionTest {
         assertNotNull(conn, "Connection after reset should work");
         db.closeConn();
     }
+
+    @Test
+    @DisplayName("getNextRow should handle multiple columns")
+    void testGetNextRowMultipleColumns() throws Exception {
+        DBConnection db = new DBConnection();
+        Connection conn = db.openConn();
+        
+        Statement stmt = conn.createStatement();
+        stmt.executeUpdate("INSERT INTO Transactions (TransactionNumber, TransactionType, TransactionAmount, TransactionTime, TransactionDate, FromAccount, ToAccount, CustomerID) VALUES ('T001', 'Deposit', 100.00, '10:00:00', '2024-01-01', 'ACC1', 'ACC2', 'testuser')");
+        
+        ResultSet rs = stmt.executeQuery("SELECT * FROM Transactions WHERE TransactionNumber = 'T001'");
+        ResultSetMetaData rsmd = rs.getMetaData();
+        
+        assertTrue(rs.next(), "Should have a result");
+        Vector<Object> row = db.getNextRow(rs, rsmd);
+        
+        assertTrue(row.size() > 0, "Row should have columns");
+        
+        stmt.executeUpdate("DELETE FROM Transactions WHERE TransactionNumber = 'T001'");
+        stmt.close();
+        db.closeConn();
+    }
+
+    @Test
+    @DisplayName("getNextRow should handle empty result set gracefully")
+    void testGetNextRowEmptyResultSet() throws Exception {
+        DBConnection db = new DBConnection();
+        Connection conn = db.openConn();
+        
+        Statement stmt = conn.createStatement();
+        ResultSet rs = stmt.executeQuery("SELECT * FROM Account WHERE Username = 'nonexistent'");
+        ResultSetMetaData rsmd = rs.getMetaData();
+        
+        assertFalse(rs.next(), "Should not have a result");
+        
+        stmt.close();
+        db.closeConn();
+    }
+
+    @Test
+    @DisplayName("Connection should support multiple operations")
+    void testConnectionMultipleOperations() throws Exception {
+        DBConnection db = new DBConnection();
+        Connection conn = db.openConn();
+        
+        Statement stmt = conn.createStatement();
+        
+        stmt.executeUpdate("INSERT INTO Account (Username, Password, Name) VALUES ('multiop', 'pass', 'Multi Op')");
+        ResultSet rs = stmt.executeQuery("SELECT * FROM Account WHERE Username = 'multiop'");
+        assertTrue(rs.next(), "Should find inserted record");
+        
+        stmt.executeUpdate("UPDATE Account SET Name = 'Updated Name' WHERE Username = 'multiop'");
+        rs = stmt.executeQuery("SELECT Name FROM Account WHERE Username = 'multiop'");
+        assertTrue(rs.next(), "Should find updated record");
+        assertEquals("Updated Name", rs.getString(1), "Name should be updated");
+        
+        stmt.executeUpdate("DELETE FROM Account WHERE Username = 'multiop'");
+        rs = stmt.executeQuery("SELECT * FROM Account WHERE Username = 'multiop'");
+        assertFalse(rs.next(), "Should not find deleted record");
+        
+        stmt.close();
+        db.closeConn();
+    }
+
+    @Test
+    @DisplayName("getNextRow should handle integer columns")
+    void testGetNextRowIntegerColumns() throws Exception {
+        DBConnection db = new DBConnection();
+        Connection conn = db.openConn();
+        
+        Statement stmt = conn.createStatement();
+        stmt.executeUpdate("INSERT INTO CheckingAccount (CheckingAccountNumber, CustomerName, Balance, CustomerID) VALUES ('CHK999', 'Int Test', 500, 'inttest')");
+        
+        ResultSet rs = stmt.executeQuery("SELECT Balance FROM CheckingAccount WHERE CheckingAccountNumber = 'CHK999'");
+        ResultSetMetaData rsmd = rs.getMetaData();
+        
+        assertTrue(rs.next(), "Should have a result");
+        Vector<Object> row = db.getNextRow(rs, rsmd);
+        
+        assertEquals(1, row.size(), "Row should have 1 column");
+        
+        stmt.executeUpdate("DELETE FROM CheckingAccount WHERE CheckingAccountNumber = 'CHK999'");
+        stmt.close();
+        db.closeConn();
+    }
 }

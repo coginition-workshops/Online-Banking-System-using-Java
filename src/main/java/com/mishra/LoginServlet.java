@@ -3,6 +3,8 @@
 *	Date: September, 2012													  *
 *******************************************************************************/
 
+package com.mishra;
+
 import java.io.*;
 import javax.servlet.*;  //package for GenericServlet
 import javax.servlet.http.*;  //package for HttpServlet
@@ -46,7 +48,7 @@ public class LoginServlet extends HttpServlet {
       Password = req.getParameter( "PassWord" );
       Account Acct = new Account(Username, Password);
       String CustomerName = Acct.signIn();
-      if (!CustomerName.equals("")){
+      if (CustomerName != null && !CustomerName.equals("")){
 		  System.out.println("login username=" + Username);
           //showSuccess();
           req.setAttribute("Username", Username);

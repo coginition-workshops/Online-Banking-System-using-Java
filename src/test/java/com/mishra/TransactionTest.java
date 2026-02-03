@@ -125,4 +125,105 @@ class TransactionTest {
         assertNotNull(transactionNumber, "Transaction number should not be null");
         assertTrue(transactionNumber.matches("\\d+"), "Transaction number should be numeric");
     }
+
+    @Test
+    @DisplayName("Constructor with three parameters should work")
+    void testConstructorWithThreeParameters() {
+        Transaction transaction = new Transaction("Checking", TEST_CUSTOMER_ID, "100.00");
+        assertNotNull(transaction, "Transaction should be created");
+    }
+
+    @Test
+    @DisplayName("Constructor with five parameters should work")
+    void testConstructorWithFiveParameters() {
+        Transaction transaction = new Transaction("ToAcc", "FromAcc", TEST_CUSTOMER_ID, "100.00", "Deposit");
+        assertNotNull(transaction, "Transaction should be created");
+    }
+
+    @Test
+    @DisplayName("Constructor with two parameters for date range should work")
+    void testConstructorWithTwoParameters() {
+        Transaction transaction = new Transaction("2020-01-01", "2020-12-31");
+        assertNotNull(transaction, "Transaction should be created");
+    }
+
+    @Test
+    @DisplayName("Record transaction with deposit type should succeed")
+    void testRecordDepositTypeTransaction() {
+        Transaction transaction = new Transaction("Checking", "External", TEST_CUSTOMER_ID, "1000.00", "Deposit");
+        String transactionNumber = transaction.recordTransaction();
+        assertNotNull(transactionNumber, "Transaction number should not be null");
+    }
+
+    @Test
+    @DisplayName("Record transaction with withdraw type should succeed")
+    void testRecordWithdrawTypeTransaction() {
+        Transaction transaction = new Transaction("External", "Checking", TEST_CUSTOMER_ID, "500.00", "Withdraw");
+        String transactionNumber = transaction.recordTransaction();
+        assertNotNull(transactionNumber, "Transaction number should not be null");
+    }
+
+    @Test
+    @DisplayName("Search transactions with empty start date should handle gracefully")
+    void testSearchTransactionsEmptyStartDate() {
+        Transaction searchTransaction = new Transaction("", "2030-12-31");
+        Vector results = searchTransaction.searchTransaction(TEST_CUSTOMER_ID);
+        assertNotNull(results, "Search results should not be null");
+    }
+
+    @Test
+    @DisplayName("Search transactions with empty end date should handle gracefully")
+    void testSearchTransactionsEmptyEndDate() {
+        Transaction searchTransaction = new Transaction("2020-01-01", "");
+        Vector results = searchTransaction.searchTransaction(TEST_CUSTOMER_ID);
+        assertNotNull(results, "Search results should not be null");
+    }
+
+    @Test
+    @DisplayName("Record many transactions should all have unique numbers")
+    void testRecordManyTransactions() {
+        java.util.Set<String> transactionNumbers = new java.util.HashSet<>();
+        for (int i = 0; i < 10; i++) {
+            Transaction transaction = new Transaction("Checking", "Savings", TEST_CUSTOMER_ID, String.valueOf(i * 10), "Transfer");
+            String transNum = transaction.recordTransaction();
+            assertNotNull(transNum, "Transaction number should not be null");
+            transactionNumbers.add(transNum);
+        }
+        assertEquals(10, transactionNumbers.size(), "All transaction numbers should be unique");
+    }
+
+    @Test
+    @DisplayName("Search transactions should return vector with correct column data")
+    void testSearchTransactionColumnData() {
+        Transaction transaction = new Transaction("ToAccount", "FromAccount", TEST_CUSTOMER_ID, "123.45", "TestType");
+        transaction.recordTransaction();
+        
+        Transaction searchTransaction = new Transaction("2020-01-01", "2030-12-31");
+        Vector results = searchTransaction.searchTransaction(TEST_CUSTOMER_ID);
+        
+        assertNotNull(results, "Search results should not be null");
+        assertTrue(results.size() > 0, "Should find at least one transaction");
+        
+        Vector row = (Vector) results.get(0);
+        assertEquals("123.45", row.get(1), "Amount should match");
+        assertEquals("TestType", row.get(2), "Type should match");
+        assertEquals("FromAccount", row.get(5), "FromAccount should match");
+        assertEquals("ToAccount", row.get(6), "ToAccount should match");
+    }
+
+    @Test
+    @DisplayName("Record transaction with large amount should succeed")
+    void testRecordTransactionLargeAmount() {
+        Transaction transaction = new Transaction("Checking", "Savings", TEST_CUSTOMER_ID, "999999.99", "Transfer");
+        String transactionNumber = transaction.recordTransaction();
+        assertNotNull(transactionNumber, "Transaction number should not be null");
+    }
+
+    @Test
+    @DisplayName("Record transaction with zero amount should succeed")
+    void testRecordTransactionZeroAmount() {
+        Transaction transaction = new Transaction("Checking", "Savings", TEST_CUSTOMER_ID, "0.00", "Transfer");
+        String transactionNumber = transaction.recordTransaction();
+        assertNotNull(transactionNumber, "Transaction number should not be null");
+    }
 }

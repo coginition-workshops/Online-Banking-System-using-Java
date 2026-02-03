@@ -159,4 +159,107 @@ class AccountTest {
         boolean result = changePassAccount.changePassword("newpassword456");
         assertFalse(result, "Change password should fail for non-existent user");
     }
+
+    @Test
+    @DisplayName("Sign up with only empty password1 should fail")
+    void testSignUpWithEmptyPassword1Only() {
+        Account account = new Account("testuser", "password123", "", "Test User");
+        boolean result = account.signUp();
+        assertFalse(result, "Sign up should fail with empty password1");
+    }
+
+    @Test
+    @DisplayName("Sign up with special characters in username should succeed")
+    void testSignUpWithSpecialCharactersInUsername() {
+        Account account = new Account("test_user123", "password123", "password123", "Test User");
+        boolean result = account.signUp();
+        assertTrue(result, "Sign up should succeed with special characters in username");
+    }
+
+    @Test
+    @DisplayName("Sign in after password change should work with new password")
+    void testSignInAfterPasswordChange() {
+        Account signUpAccount = new Account("testuser", "oldpassword", "oldpassword", "Test User");
+        signUpAccount.signUp();
+        
+        Account changePassAccount = new Account("testuser", "oldpassword");
+        changePassAccount.changePassword("newpassword");
+        
+        Account signInOld = new Account("testuser", "oldpassword");
+        String nameOld = signInOld.signIn();
+        assertNull(nameOld, "Sign in with old password should fail");
+        
+        Account signInNew = new Account("testuser", "newpassword");
+        String nameNew = signInNew.signIn();
+        assertEquals("Test User", nameNew, "Sign in with new password should succeed");
+    }
+
+    @Test
+    @DisplayName("Multiple sign up attempts with same username should all fail after first")
+    void testMultipleSignUpAttemptsSameUsername() {
+        Account account1 = new Account("testuser", "pass1", "pass1", "User 1");
+        Account account2 = new Account("testuser", "pass2", "pass2", "User 2");
+        Account account3 = new Account("testuser", "pass3", "pass3", "User 3");
+        
+        assertTrue(account1.signUp(), "First sign up should succeed");
+        assertFalse(account2.signUp(), "Second sign up should fail");
+        assertFalse(account3.signUp(), "Third sign up should fail");
+    }
+
+    @Test
+    @DisplayName("Sign in with correct username but wrong password should return null")
+    void testSignInCorrectUsernameWrongPassword() {
+        Account signUpAccount = new Account("testuser", "correctpassword", "correctpassword", "Test User");
+        signUpAccount.signUp();
+        
+        Account signInAccount = new Account("testuser", "wrongpassword");
+        String name = signInAccount.signIn();
+        assertNull(name, "Sign in with wrong password should return null");
+    }
+
+    @Test
+    @DisplayName("Change password multiple times should work")
+    void testChangePasswordMultipleTimes() {
+        Account signUpAccount = new Account("testuser", "password1", "password1", "Test User");
+        signUpAccount.signUp();
+        
+        Account change1 = new Account("testuser", "password1");
+        assertTrue(change1.changePassword("password2"), "First password change should succeed");
+        
+        Account change2 = new Account("testuser", "password2");
+        assertTrue(change2.changePassword("password3"), "Second password change should succeed");
+        
+        Account signIn = new Account("testuser", "password3");
+        assertEquals("Test User", signIn.signIn(), "Sign in with final password should succeed");
+    }
+
+    @Test
+    @DisplayName("Sign up with long username should succeed")
+    void testSignUpWithLongUsername() {
+        String longUsername = "verylongusernamethatismorethantwentycharacters";
+        Account account = new Account(longUsername, "password123", "password123", "Test User");
+        boolean result = account.signUp();
+        assertTrue(result, "Sign up with long username should succeed");
+    }
+
+    @Test
+    @DisplayName("Sign up with long password should succeed")
+    void testSignUpWithLongPassword() {
+        String longPassword = "verylongpasswordthatismorethantwentycharacters";
+        Account account = new Account("testuser", longPassword, longPassword, "Test User");
+        boolean result = account.signUp();
+        assertTrue(result, "Sign up with long password should succeed");
+    }
+
+    @Test
+    @DisplayName("Sign up with normal name should succeed")
+    void testSignUpWithNormalName() {
+        String name = "John Doe";
+        Account account = new Account("testuser", "password123", "password123", name);
+        boolean result = account.signUp();
+        assertTrue(result, "Sign up with normal name should succeed");
+        
+        Account signIn = new Account("testuser", "password123");
+        assertEquals(name, signIn.signIn(), "Sign in should return the name");
+    }
 }
