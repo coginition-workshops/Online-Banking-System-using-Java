@@ -2,11 +2,14 @@ FROM eclipse-temurin:21-jdk-alpine AS builder
 
 WORKDIR /app
 
+COPY ../pom.xml /app/parent-pom.xml
+COPY ../common /app/common
 COPY pom.xml .
 COPY src ./src
 
 RUN apk add --no-cache maven && \
-    mvn clean package -DskipTests
+    mvn -f /app/parent-pom.xml install -pl common -am -DskipTests && \
+    mvn package -DskipTests
 
 FROM eclipse-temurin:21-jre-alpine
 

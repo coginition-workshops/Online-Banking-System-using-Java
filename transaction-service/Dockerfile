@@ -1,40 +1,32 @@
-# Build stage
-FROM eclipse-temurin:21-jdk-alpine AS build
+FROM eclipse-temurin:21-jdk-alpine AS builder
 
 WORKDIR /app
 
-# Copy Maven wrapper and pom.xml
-COPY mvnw .
-COPY .mvn .mvn
+COPY ../pom.xml /app/parent-pom.xml
+COPY ../common /app/common
 COPY pom.xml .
+COPY src ./src
 
-# Download dependencies
-RUN chmod +x mvnw && ./mvnw dependency:go-offline -B
+RUN apk add --no-cache maven && \
+    mvn -f /app/parent-pom.xml install -pl common -am -DskipTests && \
+    mvn package -DskipTests
 
-# Copy source code
-COPY src src
-
-# Build the application
-RUN ./mvnw package -DskipTests -B
-
-# Runtime stage
 FROM eclipse-temurin:21-jre-alpine
 
 WORKDIR /app
 
-# Add non-root user for security
-RUN addgroup -S spring && adduser -S spring -G spring
-USER spring:spring
+RUN addgroup -g 1001 -S appgroup && \
+    adduser -u 1001 -S appuser -G appgroup
 
-# Copy the built JAR from build stage
-COPY --from=build /app/target/*.jar app.jar
+COPY --from=builder /app/target/*.jar app.jar
 
-# Expose the application port
-EXPOSE 8082
+RUN chown -R appuser:appgroup /app
 
-# Health check
+USER appuser
+
+EXPOSE 8083
+
 HEALTHCHECK --interval=30s --timeout=3s --start-period=60s --retries=3 \
-    CMD wget --no-verbose --tries=1 --spider http://localhost:8082/actuator/health || exit 1
+    CMD wget --no-verbose --tries=1 --spider http://localhost:8083/actuator/health || exit 1
 
-# Run the application
 ENTRYPOINT ["java", "-jar", "app.jar"]
