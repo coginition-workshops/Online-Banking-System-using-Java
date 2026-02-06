@@ -1,14 +1,18 @@
 /******************************************************************************
 *	Program Author: Dr. Yongming Tang for CSCI 6810 Java and the Internet	  *
 *	Date: September, 2012													  *
+*   Modernized for Java 17 with Jakarta Servlet API                            *
 *******************************************************************************/
 
-import java.io.*;
-import javax.servlet.*;  //package for GenericServlet
-import javax.servlet.http.*;  //package for HttpServlet
-import java.util.*;
-//import Course.Java.ProSample.*;
-import com.mishra.*;
+package com.mishra;
+
+import java.io.IOException;
+import java.io.PrintWriter;
+import jakarta.servlet.ServletConfig;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 public class SignUpServlet extends HttpServlet {
    private String Username, Password, Re_enterPassword, CustomerName;
