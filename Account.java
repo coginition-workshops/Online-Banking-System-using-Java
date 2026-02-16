@@ -29,17 +29,22 @@ public class Account
 		boolean done = !Username.equals("") && !Password.equals("") && !Password1.equals("") && Password.equals(Password1);
 		try {
 		    if (done) {
-		        DBConnection ToDB = new DBConnection(); //Have a connection to the DB
+		        DBConnection ToDB = new DBConnection();
 		        Connection DBConn = ToDB.openConn();
-		        Statement Stmt = DBConn.createStatement();
-		        String SQL_Command = "SELECT Username FROM Account WHERE Username ='"+Username+"'"; //SQL query command
-		        ResultSet Rslt = Stmt.executeQuery(SQL_Command); //Inquire if the username exsits.
+		        PreparedStatement checkStmt = DBConn.prepareStatement("SELECT Username FROM Account WHERE Username = ?");
+		        checkStmt.setString(1, Username);
+		        ResultSet Rslt = checkStmt.executeQuery();
 		        done = done && !Rslt.next();
 		        if (done) {
-				    SQL_Command = "INSERT INTO Account(Username, Password, Name) VALUES ('"+Username+ "','"+Password+"','"+Name+"')"; //Save the username, password and Name
-				    Stmt.executeUpdate(SQL_Command);
+				    String hashedPassword = PasswordUtil.hashPassword(Password);
+				    PreparedStatement insertStmt = DBConn.prepareStatement("INSERT INTO Account(Username, Password, Name) VALUES (?, ?, ?)");
+				    insertStmt.setString(1, Username);
+				    insertStmt.setString(2, hashedPassword);
+				    insertStmt.setString(3, Name);
+				    insertStmt.executeUpdate();
+				    insertStmt.close();
 			    }
-			    Stmt.close();
+			    checkStmt.close();
 			    ToDB.closeConn();
 			}
 		}
@@ -68,17 +73,22 @@ public class Account
 		{
 		    if (done)
 		    {
-		        DBConnection ToDB = new DBConnection(); //Have a connection to the DB
+		        DBConnection ToDB = new DBConnection();
 		        Connection DBConn = ToDB.openConn();
-		        Statement Stmt = DBConn.createStatement();
-		        String SQL_Command = "SELECT Name FROM Account WHERE Username ='"+Username+ "'AND Password ='"+Password+"'"; //SQL query command
-		        ResultSet Rslt = Stmt.executeQuery(SQL_Command); //Inquire if the username and password exsits.
+		        PreparedStatement pstmt = DBConn.prepareStatement("SELECT Password, Name FROM Account WHERE Username = ?");
+		        pstmt.setString(1, Username);
+		        ResultSet Rslt = pstmt.executeQuery();
 		        done = done && Rslt.next();
 		        if (done)
 		        {
-				     Name=Rslt.getString(1);
+				     String storedHash = Rslt.getString("Password");
+				     Name = Rslt.getString("Name");
+				     if (!PasswordUtil.verifyPassword(Password, storedHash)) {
+				         Name = "";
+				         done = false;
+				     }
 			    }
-			    Stmt.close();
+			    pstmt.close();
 			    ToDB.closeConn();
 			}
 
@@ -102,24 +112,39 @@ public class Account
 	    return Name;
 	}
 
-	public boolean changePassword(String NewPassword) {	//5
+	public boolean changePassword(String NewPassword) {
 		boolean done = false;
-		try {		//20
-		        DBConnection ToDB = new DBConnection(); //Have a connection to the DB
-		        Connection DBConn = ToDB.openConn();
-		        Statement Stmt = DBConn.createStatement();
-		        String SQL_Command = "SELECT * FROM Account WHERE Username ='"+Username+ "'AND Password ='"+Password+"'"; //SQL query command
-		        ResultSet Rslt = Stmt.executeQuery(SQL_Command); //Inquire if the username exsits.
+		Connection DBConn = null;
+		DBConnection ToDB = null;
+		try {
+		        ToDB = new DBConnection();
+		        DBConn = ToDB.openConn();
+		        DBConn.setAutoCommit(false);
+		        DBConn.setTransactionIsolation(Connection.TRANSACTION_SERIALIZABLE);
+		        PreparedStatement selectStmt = DBConn.prepareStatement("SELECT Password FROM Account WHERE Username = ?");
+		        selectStmt.setString(1, Username);
+		        ResultSet Rslt = selectStmt.executeQuery();
 		        if (Rslt.next()) {
-				    SQL_Command = "UPDATE Account SET Password='"+NewPassword+"' WHERE Username ='"+Username+"'"; //Save the username, password and Name
-				    Stmt.executeUpdate(SQL_Command);
-			        Stmt.close();
-			        ToDB.closeConn();
-                    done=true;
+				    String storedHash = Rslt.getString("Password");
+				    if (PasswordUtil.verifyPassword(Password, storedHash)) {
+				        String newHashedPassword = PasswordUtil.hashPassword(NewPassword);
+				        PreparedStatement updateStmt = DBConn.prepareStatement("UPDATE Account SET Password = ? WHERE Username = ?");
+				        updateStmt.setString(1, newHashedPassword);
+				        updateStmt.setString(2, Username);
+				        updateStmt.executeUpdate();
+				        updateStmt.close();
+				        done = true;
+				    }
 				}
+				selectStmt.close();
+				DBConn.commit();
+				ToDB.closeConn();
 		}
-	    catch(java.sql.SQLException e)		//5
+	    catch(java.sql.SQLException e)
 	    {         done = false;
+	              if (DBConn != null) {
+	                  try { DBConn.rollback(); } catch (SQLException re) { re.printStackTrace(); }
+	              }
 				 System.out.println("SQLException: " + e);
 				 while (e != null)
 				 {   System.out.println("SQLState: " + e.getSQLState());
@@ -131,8 +156,16 @@ public class Account
 	    }
 	    catch (java.lang.Exception e)
 	    {         done = false;
+	              if (DBConn != null) {
+	                  try { DBConn.rollback(); } catch (SQLException re) { re.printStackTrace(); }
+	              }
 				 System.out.println("Exception: " + e);
 				 e.printStackTrace ();
+	    }
+	    finally {
+	        if (DBConn != null) {
+	            try { DBConn.setAutoCommit(true); } catch (SQLException e) { e.printStackTrace(); }
+	        }
 	    }
 	    return done;
 	}
