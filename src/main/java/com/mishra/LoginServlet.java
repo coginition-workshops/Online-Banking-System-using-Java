@@ -1,0 +1,55 @@
+/******************************************************************************
+*	Program Author: Dr. Yongming Tang for CSCI 6810 Java and the Internet	  *
+*	Date: September, 2012													  *
+*******************************************************************************/
+
+package com.mishra;
+
+import java.io.*;
+import jakarta.servlet.*;
+import jakarta.servlet.http.*;
+import java.util.*;
+
+public class LoginServlet extends HttpServlet {
+   private String Username, Password;
+   private PrintWriter output;
+
+   @Override
+   public void init( ServletConfig config ) throws ServletException
+   {
+      super.init( config );
+      Username = new String("");
+      Password = new String("");
+   }
+
+   @Override
+   public void doGet ( HttpServletRequest req, HttpServletResponse res )
+      throws ServletException, IOException
+   {	doPost(req, res);
+   }
+
+   @Override
+   public void doPost ( HttpServletRequest req, HttpServletResponse res )
+      throws ServletException, IOException
+   {
+      output = res.getWriter();
+      res.setContentType( "text/html" );
+
+      Username = req.getParameter( "UserName" );
+      Password = req.getParameter( "PassWord" );
+      Account Acct = new Account(Username, Password);
+      String CustomerName = Acct.signIn();
+      if (!CustomerName.equals("")){
+		  System.out.println("login username=" + Username);
+          req.setAttribute("Username", Username);
+		  req.setAttribute("CustomerName", CustomerName);
+		  req.getRequestDispatcher("/afterlogin.jsp").forward(req, res);
+      }else
+           output.println("login failed");
+   }
+
+   @Override
+   public void destroy() {
+       output.close();
+   }
+}
