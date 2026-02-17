@@ -20,11 +20,13 @@ String UName = new String("");
 	
 	
 	CheckingAccount ca;
-	SavingsAccount sa;
+	SavingAccount sa;
 	ca = new CheckingAccount();
-	ca.getAccountInfo(UName);
-	sa = new SavingsAccount();
-        sa.getAccountInfo(UName);
+	String caAccNo = ca.getAccno(UName);
+	float caBalance = ca.getBalance();
+	sa = new SavingAccount();
+        String saAccNo = sa.getAccno(UName);
+	float saBalance = sa.getBalance();
 	
 %>
 
@@ -42,13 +44,13 @@ String UName = new String("");
             </TR>
             <TR bgcolor='#F1F1FD'>
 	        <td><%= "Checking Account" %></td> 
-		<td><%= ca.getAccountNumber().substring(ca.getAccountNumber().length()-4) %></td>
-		<td><%= ca.getBalanceValue() %></td>
+		<td><%= caAccNo != null && caAccNo.length() >= 4 ? caAccNo.substring(caAccNo.length()-4) : caAccNo %></td>
+		<td><%= caBalance %></td>
             </TR>
             <TR bgcolor='#F1F1FD'>
 	    	<td><%= "Saving Account" %></td> 
-		<td><%= sa.getSavingsAccountNumber().substring(sa.getSavingsAccountNumber().length()-4) %></td>
-		<td><%= sa.getBalanceValue() %></td>
+		<td><%= saAccNo != null && saAccNo.length() >= 4 ? saAccNo.substring(saAccNo.length()-4) : saAccNo %></td>
+		<td><%= saBalance %></td>
             </TR>
             </TABLE><BR>
 		<CENTER><INPUT TYPE="SUBMIT" NAME='submitBNTN' VALUE='Refresh'></CENTER><BR>
