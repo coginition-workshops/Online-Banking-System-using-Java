@@ -9,10 +9,43 @@ import java.lang.*; //including Java packages used by this program
 import java.sql.*;
 import com.mishra.*;
 
+/**
+ * Represents a user account in the online banking system.
+ * <p>
+ * This entity class handles user authentication (sign-in) and registration (sign-up)
+ * operations. It interacts directly with the {@code Account} table in the database,
+ * which stores user credentials (Username, Password) and the customer's full name.
+ * </p>
+ *
+ * <h3>Database Table: Account</h3>
+ * <ul>
+ *   <li>{@code Username} (VARCHAR(50), Primary Key) - Unique identifier for the user</li>
+ *   <li>{@code Password} (VARCHAR(50)) - User's password (stored as plaintext)</li>
+ *   <li>{@code Name} (VARCHAR(50)) - Customer's full name</li>
+ * </ul>
+ *
+ * @see DBConnection
+ * @see LoginServlet
+ * @see SignUpServlet
+ */
 public class Account
 {
+	/** The unique username used as the primary key in the Account table. */
 	private String Username, Password, Password1, Name;
 
+	/**
+	 * Constructs an Account for user registration (sign-up).
+	 * <p>
+	 * This constructor is used when a new user registers. It accepts the password
+	 * twice ({@code PassW} and {@code PassW1}) so that the sign-up process can
+	 * verify the user entered matching passwords.
+	 * </p>
+	 *
+	 * @param UN    the desired username for the new account
+	 * @param PassW the desired password
+	 * @param PassW1 the re-entered password (must match {@code PassW} for sign-up to succeed)
+	 * @param NM    the customer's full name
+	 */
 	public Account(String UN, String PassW, String PassW1, String NM) {
 		Username = UN;
 		Password = PassW;
@@ -20,11 +53,33 @@ public class Account
 		Name = NM;
 	}
 
+	/**
+	 * Constructs an Account for user authentication (sign-in).
+	 * <p>
+	 * This constructor is used during login when only the username and password
+	 * are required.
+	 * </p>
+	 *
+	 * @param UN    the username to authenticate
+	 * @param PassW the password to authenticate
+	 */
 	public Account(String UN, String PassW) {
 		Username = UN;
 		Password = PassW;
 	}
 
+	/**
+	 * Registers a new user account in the database.
+	 * <p>
+	 * Validates that all fields are non-empty and that the two password entries match.
+	 * Then checks whether the username already exists in the database. If the username
+	 * is unique, it inserts a new record into the Account table.
+	 * </p>
+	 *
+	 * @return {@code true} if the account was created successfully;
+	 *         {@code false} if validation failed, the username already exists,
+	 *         or a database error occurred
+	 */
     public boolean signUp() {
 		boolean done = !Username.equals("") && !Password.equals("") && !Password1.equals("") && Password.equals(Password1);
 		try {
@@ -61,6 +116,17 @@ public class Account
 	    }
 	    return done;
 	}
+
+	/**
+	 * Authenticates a user by validating the username and password against the database.
+	 * <p>
+	 * Queries the Account table for a record matching both the username and password.
+	 * If a match is found, the customer's name is retrieved and returned.
+	 * </p>
+	 *
+	 * @return the customer's full name if authentication succeeds;
+	 *         {@code null} or an empty string if authentication fails
+	 */
   public String signIn()
   {
 		boolean done = !Username.equals("") && !Password.equals("");
@@ -102,6 +168,18 @@ public class Account
 	    return Name;
 	}
 
+	/**
+	 * Changes the password for the current user account.
+	 * <p>
+	 * First verifies the user's identity by checking the current username and password
+	 * against the database. If the credentials match, the password is updated to
+	 * {@code NewPassword}.
+	 * </p>
+	 *
+	 * @param NewPassword the new password to set for this account
+	 * @return {@code true} if the password was updated successfully;
+	 *         {@code false} if the current credentials are invalid or a database error occurred
+	 */
 	public boolean changePassword(String NewPassword) {	//5
 		boolean done = false;
 		try {		//20

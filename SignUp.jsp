@@ -1,9 +1,33 @@
-<!--
+<%--
 /******************************************************************************
-*	Program Author: Dr. Yongming Tang for CSCI 6810 Java and the Internet *
-*	Date: September, 2012						      *
-*******************************************************************************/
--->
+ * SignUp.jsp - User Registration Processing Page
+ *
+ * Program Author: Dr. Yongming Tang for CSCI 6810 Java and the Internet
+ * Date: September, 2012
+ *
+ * This JSP page processes user registration form submissions from SignUp.html.
+ * It creates a new user account in the database and, upon success, displays a
+ * confirmation page with an embedded login form.
+ *
+ * Processing Flow:
+ * 1. Extracts registration fields from the form submission (UsernameField,
+ *    PasswordField, RePasswordField, NameField)
+ * 2. Creates an Account instance with the provided credentials
+ * 3. Calls Account.signUp() to register the user in the database
+ * 4. On success: renders a congratulations page with a login form
+ * 5. On failure: displays an error message about existing/invalid username
+ *
+ * Form Parameters (from SignUp.html):
+ * - UsernameField: The desired username
+ * - PasswordField: The desired password
+ * - RePasswordField: Password confirmation (must match PasswordField)
+ * - NameField: The customer's full name
+ *
+ * @see SignUp.html (the registration form that posts to this page)
+ * @see Account#signUp() (handles the database registration logic)
+ * @see LoginServlet (handles login after successful registration)
+ ******************************************************************************/
+--%>
 
 <%@ page import="java.io.*" %>
 <%@ page import="java.util.*" %>
@@ -11,6 +35,7 @@
 <%@ page import="com.mishra.*;" %>
 
 <%
+	// Extract registration form fields from the HTTP request
 	String Username = new String("");
 	String Password = new String("");
 	String Re_enterPassword = new String("");
@@ -20,10 +45,12 @@
 	Password = request.getParameter( "PasswordField" );
         Re_enterPassword = request.getParameter( "RePasswordField" );
         FullName = request.getParameter( "NameField" );
-              
+        
+        // Create an Account object and attempt registration
         Account Acct = new Account(Username, Password, Re_enterPassword, FullName);
 %>
 <%
+	// Attempt sign-up; display error on failure or login form on success
 	if (!Acct.signUp())
             out.println("Account creation failed because of existing username or invalid username. Please try again!");
         else { 

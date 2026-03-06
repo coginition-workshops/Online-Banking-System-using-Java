@@ -1,8 +1,30 @@
 <!--
 /******************************************************************************
-*	Program Author: Dr. Yongming Tang for CSCI 6810 Java and the Internet	  *
-*	Date: September, 2012													  *
-*******************************************************************************/
+ * SignUp.html - New User Registration Form
+ *
+ * Program Author: Dr. Yongming Tang for CSCI 6810 Java and the Internet
+ * Date: September, 2012
+ *
+ * This page provides the registration form for new users to create an account
+ * in the online banking system. It is loaded into the "display" frame when
+ * the user clicks the "Sign Up" link on the login page (login.html).
+ *
+ * Functionality:
+ * - Collects username, password (entered twice for confirmation), and full name
+ * - Client-side JavaScript validation ensures all fields are filled and
+ *   passwords match before submission
+ * - On submission, posts to SignUp.jsp for server-side account creation
+ * - Auto-focuses the username field on page load for user convenience
+ *
+ * Form Fields:
+ * - UsernameField: The desired unique username
+ * - PasswordField: The desired password
+ * - RePasswordField: Password confirmation (must match PasswordField)
+ * - NameField: The customer's full name
+ *
+ * @see SignUp.jsp (processes the registration and creates the account)
+ * @see Account#signUp() (database-level account creation logic)
+ ******************************************************************************/
 -->
 
 <HTML>
@@ -13,8 +35,10 @@
 
 <h3>Welcome to our online registration!</h3><br>
 
+<!-- Registration form - posts to SignUp.jsp for server-side processing -->
 <FORM NAME="SignUpPage" ACTION=" /CSCI6810/SignUp.jsp" METHOD ="post"> <!-- /OnlineSignUpServlet-->
 <table>
+<!-- Registration input fields: username, password, confirmation, and name -->
 <tr><td>Username:</td><td><INPUT TYPE="TEXT" NAME="UsernameField" SIZE=20></td></tr>
 <tr><td>Password:</td><td><INPUT TYPE="PASSWORD" NAME="PasswordField" SIZE=20></td></tr>
 <tr><td>Re-enter Password:</td><td><INPUT TYPE="PASSWORD" NAME="RePasswordField" SIZE=20></td></tr>
@@ -22,6 +46,7 @@
 </table>
 
 <P>
+<!-- Register button triggers validation; Reset clears all fields -->
 <INPUT TYPE="BUTTON" VALUE="Register" onClick="checkInputs()">
 <INPUT TYPE="RESET" VALUE="Reset">
 </P>
@@ -30,6 +55,14 @@
 </BODY>
 </HTML>
 
+<!--
+  Client-side validation script for the registration form.
+  Validates that:
+  1. All fields (username, password, re-enter password, name) are non-empty
+  2. The password and re-entered password match
+  Displays appropriate alert messages for any validation errors.
+  Auto-focuses the username field on page load.
+-->
 <SCRIPT LANGUAGE="JavaScript">
 document.SignUpPage.UsernameField.focus();
    function checkInputs()

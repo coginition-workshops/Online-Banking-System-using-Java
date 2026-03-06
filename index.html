@@ -1,8 +1,41 @@
+<!--
+/******************************************************************************
+ * index.html - Application Entry Point (Frameset Container)
+ *
+ * This is the main entry point for the Java Online Banking web application.
+ * It defines a frameset layout that divides the browser window into three
+ * distinct areas:
+ *
+ * Frame Structure:
+ * +-----------------------------------------------------------+
+ * | logo   (53px) - Logo.html: "Bank of Java" branding header |
+ * +-----------------------------------------------------------+
+ * | menu  (100px) - login.html: Login form (pre-authentication)|
+ * |                 afterlogin.jsp: Navigation (post-auth)     |
+ * +-----------------------------------------------------------+
+ * | display  (*)  - Display.html: Default content area         |
+ * |                 Operation JSPs loaded here via nav links   |
+ * +-----------------------------------------------------------+
+ *
+ * Navigation Flow:
+ * 1. User sees login.html in the menu frame and Display.html in display frame
+ * 2. After successful login, LoginServlet loads afterlogin.jsp into menu frame
+ * 3. Navigation links in afterlogin.jsp load operation pages into display frame
+ *
+ * Note: Framesets are deprecated in HTML5 but were standard in the era this
+ * application was developed. Modern alternatives include AJAX/SPA architectures.
+ ******************************************************************************/
+-->
 <HTML><HEAD><TITLE>Java Banking Project (Web Version)</TITLE></HEAD>
+<!-- Frameset layout: top row for logo, bottom row split into menu and display -->
 <FRAMESET ROWS = '53, *' FRAMEBORDER='0' FRAMESPACING='0' BORDER='0'>
+    <!-- Top frame: Bank branding/logo header -->
     <FRAME NAME='logo' SRC='Logo.html'>
+    <!-- Bottom frameset: split into menu (navigation) and display (content) -->
     <FRAMESET ROWs='100,*' FRAMEBORDER='0' FRAMESPACING='0' BORDER='0'>
+        <!-- Menu frame: initially shows login form, replaced by nav after auth -->
         <FRAME NAME='menu' SRC='login.html' TARGET='display' >
+        <!-- Display frame: main content area for banking operations -->
         <FRAME NAME='display' SRC='Display.html'>
     </FRAMESET>
 </FRAMESET>

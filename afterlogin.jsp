@@ -1,9 +1,38 @@
+<%--
+/******************************************************************************
+ * afterlogin.jsp - Post-Authentication Navigation Hub
+ *
+ * This JSP page serves as the central navigation hub displayed after a user
+ * successfully logs in. It is loaded into the "menu" frame of the frameset
+ * (index.html) and replaces the login form (login.html).
+ *
+ * Functionality:
+ * - Receives the Username and CustomerName as request attributes from LoginServlet
+ * - Displays a horizontal navigation bar with links to all banking operations
+ * - Passes UserID and CustomerName as URL parameters to each banking operation page
+ *
+ * Navigation Links:
+ * - Account Overview (default view) - Shows checking/savings balances
+ * - Open Bank Account - Create new checking/savings accounts
+ * - Withdraw - Withdraw funds from an account
+ * - Deposit - Deposit funds into an account
+ * - Transfer - Transfer funds between accounts
+ * - Inquire Transaction - Search transaction history by date range
+ * - Logout - Returns to the main page
+ *
+ * @see LoginServlet (forwards to this page on successful authentication)
+ * @see AccountOverview.jsp, Deposit.jsp, Withdraw.jsp, Transfer.jsp
+ ******************************************************************************/
+--%>
+
 <%@ page import="java.io.*" %>
 <%@ page import="java.util.*" %>
 <%@ page import="java.lang.*" %>
 <%@ page import="com.mishra.*;" %>
 
 <%
+	// Retrieve authenticated user's credentials from the request attributes
+	// set by LoginServlet after successful sign-in
 	String Username = new String("");
 	Username = String.valueOf(request.getAttribute("Username"));
 	//out.println("Your username is " + Username);
@@ -15,6 +44,7 @@
 
 <HTML>
 <HEAD>
+<!-- Inline CSS to style the navigation links as a horizontal tab bar -->
 <STYLE> 
 	ul{list-style-type: none; padding: 2%;} 
 	li{display: inline; padding: 2%;}

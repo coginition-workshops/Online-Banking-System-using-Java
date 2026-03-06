@@ -1,6 +1,32 @@
+<!--
+/******************************************************************************
+ * login.html - User Authentication Form
+ *
+ * This page is displayed in the "menu" frame of the main frameset (index.html)
+ * and provides the login form for user authentication. It is the first
+ * interactive page the user sees when visiting the application.
+ *
+ * Functionality:
+ * - Provides username and password input fields
+ * - Client-side JavaScript validation (checkInputs) ensures fields are not empty
+ * - On submission, sends a POST request to /OnlineLoginServlet (LoginServlet)
+ * - Includes a "Sign Up" link for new users (loads SignUp.html in display frame)
+ * - Quick-access links for Withdraw and Transfer (for testing/demo purposes)
+ *
+ * Form Parameters:
+ * - UserName: The username to authenticate
+ * - PassWord: The password to authenticate
+ *
+ * @see LoginServlet (processes the login form submission)
+ * @see SignUp.html (new user registration form)
+ * @see afterlogin.jsp (replaces this page in the menu frame after login)
+ ******************************************************************************/
+-->
+
 <HTML><HEAD></HEAD>
 <BODY bgcolor="#F1F1FD">
 
+<!-- Login form - posts credentials to the LoginServlet for authentication -->
 <FORM NAME="LoginPage" ACTION="/OnlineLoginServlet" METHOD ="POST">
 <TABLE cellPadding="3" ALIGN="center">
 <TR bgcolor="#ECFAEB">
@@ -13,6 +39,7 @@
 <TD>PASSWORD:</TD>
 <TD>
 <INPUT TYPE="password" NAME="PassWord" Value="" SIZE="15">
+<!-- Login button triggers client-side validation before submitting -->
 <INPUT TYPE="button" NAME="submitBTN" VALUE="Login" onClick="checkInputs()">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
 <A HREF='/CSCI6810/Withdraw.jsp?UserID=someone@yahoo.com' TARGET='display'>Withdraw</A>
 <A HREF='/CSCI6810/PreTransfer.jsp?UserID=someone@yahoo.com' TARGET='display'>Transfer</A>
@@ -23,6 +50,13 @@
 </TABLE>
 </FORM>
 </BODY>
+
+<!--
+  Client-side validation script for the login form.
+  Validates that both username and password fields are non-empty
+  before allowing form submission. Displays alert messages for
+  any missing fields.
+-->
 <SCRIPT LANGUAGE="JavaScript">
 function checkInputs()
 {
