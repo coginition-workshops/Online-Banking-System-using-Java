@@ -5,11 +5,30 @@
 *******************************************************************************/
 -->
 
+<%-- 
+  SignUp.jsp - User Registration Processing Page
+  
+  Processes the sign-up form submission from SignUp.html. Extracts the
+  registration fields (username, password, password confirmation, and name),
+  creates an Account instance, and attempts to register the user.
+  
+  On success: displays a congratulations message with an embedded login form
+  pre-filled with the new username.
+  On failure: displays an error message about existing/invalid username.
+  
+  Request Parameters (from SignUp.html form):
+    - UsernameField: the desired username
+    - PasswordField: the desired password
+    - RePasswordField: password confirmation
+    - NameField: the user's full name
+--%>
+
 <%@ page import="java.io.*" %>
 <%@ page import="java.util.*" %>
 <%@ page import="java.lang.*" %>
 <%@ page import="com.mishra.*;" %>
 
+<%-- Extract registration form fields from the request parameters --%>
 <%
 	String Username = new String("");
 	String Password = new String("");

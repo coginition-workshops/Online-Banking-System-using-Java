@@ -14,21 +14,91 @@ import java.time.LocalDate;
 import java.util.*;
 import com.mishra.*;
 
+/**
+ * Represents a financial transaction in the online banking system.
+ * <p>
+ * This entity class handles recording new transactions (deposits, withdrawals, transfers)
+ * and searching for existing transactions within a date range. Each transaction is stored
+ * in the {@code Transactions} table with a unique, randomly generated transaction number.
+ * </p>
+ *
+ * <h3>Database Table: Transactions</h3>
+ * <ul>
+ *   <li>{@code TransactionNumber} (VARCHAR(50), Primary Key) - Unique random identifier</li>
+ *   <li>{@code TransactionAmount} (FLOAT) - Monetary value of the transaction</li>
+ *   <li>{@code TransactionType} (VARCHAR(50)) - Type of transaction (e.g., Deposit, Withdraw, Transfer)</li>
+ *   <li>{@code TransactionTime} (VARCHAR(50)) - Time of transaction in HH:mm:ss format</li>
+ *   <li>{@code TransactionDate} (VARCHAR(50)) - Date of transaction in yyyy-MM-dd format</li>
+ *   <li>{@code FromAccount} (VARCHAR(50)) - Source account for transfers</li>
+ *   <li>{@code ToAccount} (VARCHAR(50)) - Destination account</li>
+ *   <li>{@code CustomerID} (VARCHAR(50), Foreign Key) - References {@code Account.Username}</li>
+ * </ul>
+ *
+ * @see Account
+ * @see CheckingAccount
+ * @see SavingAccount
+ * @see DBConnection
+ */
 public class Transaction
 {   //Instance Variables
-	private String TransactionNumber, TransactionType, TransactionTime, TransactionDate, FromAccount, ToAccount, CustomerID;
+
+	/** The unique, randomly generated transaction identifier. */
+	private String TransactionNumber;
+
+	/** The type of transaction (e.g., "Deposit", "Withdraw", "Transfer"). */
+	private String TransactionType;
+
+	/** The time the transaction was recorded, in HH:mm:ss format. */
+	private String TransactionTime;
+
+	/** The date the transaction was recorded, in yyyy-MM-dd format. */
+	private String TransactionDate;
+
+	/** The source account number (used in transfers). */
+	private String FromAccount;
+
+	/** The destination account number (or account type for deposits/withdrawals). */
+	private String ToAccount;
+
+	/** The customer ID (username) who owns this transaction. */
+	private String CustomerID;
+
+	/** The monetary amount of the transaction. Defaults to -1 (uninitialized). */
 	private float Amount = -1;
-	private String Startdate, Enddate;
+
+	/** The start date for transaction search queries. */
+	private String Startdate;
+
+	/** The end date for transaction search queries. */
+	private String Enddate;
+
+	/** Storage vector for search results containing transaction row data. */
 	private Vector TransStore = new Vector();
 
 
 
+	/**
+	 * Constructs a Transaction for recording a simple deposit or withdrawal.
+	 *
+	 * @param AccountType the target account type (stored as ToAccount)
+	 * @param Cust_ID     the customer ID (username)
+	 * @param Amt         the transaction amount as a string (parsed to float)
+	 */
 	public Transaction(String AccountType, String Cust_ID, String Amt){
 		ToAccount = AccountType;
 		CustomerID = Cust_ID;
 		Amount = Float.parseFloat(Amt);
 }
 
+	/**
+	 * Constructs a Transaction for recording a transfer between accounts.
+	 *
+	 * @param ToAcc      the destination account
+	 * @param FromAcc    the source account
+	 * @param Cust_ID    the customer ID (username)
+	 * @param Amt        the transaction amount as a string (parsed to float)
+	 * @param Trans_type the type of transaction (e.g., "Transfer")
+	 */
 	public Transaction(String ToAcc, String FromAcc, String Cust_ID, String Amt, String Trans_type) { //Constructor One with four parameters
 		ToAccount = ToAcc;
 		FromAccount = FromAcc;
@@ -36,6 +106,12 @@ public class Transaction
 		TransactionType = Trans_type;
 		Amount = Float.parseFloat(Amt);
 	}
+	/**
+	 * Constructs a Transaction for searching transactions within a date range.
+	 *
+	 * @param SD the start date for the search range (yyyy-MM-dd format)
+	 * @param ED the end date for the search range (yyyy-MM-dd format)
+	 */
 	public Transaction(String SD, String ED){
 
 			Startdate = SD;
@@ -43,6 +119,17 @@ public class Transaction
 		}
 
 
+	/**
+	 * Records the transaction in the database with a unique transaction number.
+	 * <p>
+	 * Generates a random transaction number (1000-10998), ensuring uniqueness by
+	 * checking against existing records. Captures the current date and time, then
+	 * inserts the full transaction record into the {@code Transactions} table.
+	 * </p>
+	 *
+	 * @return the generated unique transaction number as a String,
+	 *         or {@code null} if an error occurred
+	 */
 	public String recordTransaction() {
 			     boolean done = true;
 						try {
@@ -93,6 +180,21 @@ public class Transaction
 					    }
 			    return TransactionNumber;
 		}
+		/**
+		 * Searches for transactions within the configured date range.
+		 * <p>
+		 * Queries the {@code Transactions} table for all records where the
+		 * {@code TransactionDate} falls between the start date and end date
+		 * (set via the two-argument constructor). Results are returned as a
+		 * Vector of Vectors, where each inner Vector represents one transaction row.
+		 * </p>
+		 *
+		 * @param UName the username (customer ID) to filter transactions by
+		 *              (note: currently not used in the WHERE clause)
+		 * @return a {@link Vector} of {@link Vector} objects, each containing
+		 *         transaction fields: TransactionNumber, TransactionAmount,
+		 *         TransactionType, TransactionTime, TransactionDate, FromAccount, ToAccount
+		 */
 		public Vector searchTransaction(String UName){
 						boolean done;
 

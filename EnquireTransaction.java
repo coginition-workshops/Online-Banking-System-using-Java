@@ -4,9 +4,51 @@ import java.util.*;
 import java.sql.*;
 import com.mishra.*;
 
+/**
+ * Handles querying and fetching transaction records from the database.
+ * <p>
+ * This class provides functionality to retrieve transaction history for a specific
+ * customer within a given date range. It returns both column metadata and row data
+ * suitable for display in JSP pages. Uses {@link DBConnection} for database access
+ * and its {@link DBConnection#getNextRow(java.sql.ResultSet, java.sql.ResultSetMetaData)}
+ * helper method for row extraction.
+ * </p>
+ *
+ * @see Transaction
+ * @see DBConnection
+ */
 public class EnquireTransaction {
-	private String UName, StartDate, EndDate;
-	private Vector C_Names, Rows;
+
+	/** The username (customer ID) for filtering transactions. */
+	private String UName;
+
+	/** The start date for the transaction search range. */
+	private String StartDate;
+
+	/** The end date for the transaction search range. */
+	private String EndDate;
+
+	/** Vector to store column name metadata. */
+	private Vector C_Names;
+
+	/** Vector to store transaction row data. */
+	private Vector Rows;
+
+	/**
+	 * Fetches transactions for a customer within a specified date range.
+	 * <p>
+	 * Queries the {@code Transactions} table filtering by {@code CustomerID}
+	 * and date range using SQL BETWEEN. Returns an array of two Vectors:
+	 * index 0 contains column names, index 1 contains row data.
+	 * </p>
+	 *
+	 * @param Uname     the customer ID (username) whose transactions to retrieve
+	 * @param StartDate the start date of the search range
+	 * @param EndDate   the end date of the search range
+	 * @return a {@code Vector[]} array where index 0 holds column names and
+	 *         index 1 holds row data (each row as a Vector); may contain
+	 *         {@code null} elements if an error occurs
+	 */
 	public Vector[] FetchTransaction(String Uname,String StartDate,String EndDate) {
 		boolean done = !StartDate.equals("") && !EndDate.equals("");
 		try {

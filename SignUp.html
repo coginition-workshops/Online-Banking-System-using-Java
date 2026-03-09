@@ -3,6 +3,22 @@
 *	Program Author: Dr. Yongming Tang for CSCI 6810 Java and the Internet	  *
 *	Date: September, 2012													  *
 *******************************************************************************/
+
+  SignUp.html - New User Registration Form
+  
+  Provides a registration form for first-time users to create an account.
+  Loaded in the 'display' frame when clicking the "Sign Up" link on the
+  login page. Includes client-side JavaScript validation to ensure all
+  fields are filled and passwords match before submitting.
+  
+  Form Fields:
+    - UsernameField: text input for the desired login username
+    - PasswordField: password input for the desired password
+    - RePasswordField: password confirmation input
+    - NameField: text input for the user's full name
+  
+  On submission, posts to SignUp.jsp (or SignUpServlet) for server-side
+  processing and account creation.
 -->
 
 <HTML>
@@ -13,6 +29,7 @@
 
 <h3>Welcome to our online registration!</h3><br>
 
+<!-- Registration form - posts to SignUp.jsp for account creation -->
 <FORM NAME="SignUpPage" ACTION=" /CSCI6810/SignUp.jsp" METHOD ="post"> <!-- /OnlineSignUpServlet-->
 <table>
 <tr><td>Username:</td><td><INPUT TYPE="TEXT" NAME="UsernameField" SIZE=20></td></tr>

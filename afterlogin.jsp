@@ -1,8 +1,34 @@
+<%-- 
+  afterlogin.jsp - Post-Authentication Navigation Hub
+  
+  This JSP serves as the central navigation page displayed after a user
+  successfully logs in. It receives the Username and CustomerName as request
+  attributes from LoginServlet, then renders a horizontal navigation bar
+  with links to all banking operations.
+  
+  Navigation Tabs:
+    - Account Overview (default view)
+    - Open Bank Account
+    - Withdraw
+    - Deposit
+    - Transfer
+    - Inquire Transaction
+    - Logout
+  
+  Each link passes UserID and CustomerName as URL parameters to the target
+  JSP page and loads the result in the 'display' frame.
+  
+  Request Attributes (set by LoginServlet):
+    - Username: the authenticated user's login ID
+    - CustomerName: the user's full display name
+--%>
+
 <%@ page import="java.io.*" %>
 <%@ page import="java.util.*" %>
 <%@ page import="java.lang.*" %>
 <%@ page import="com.mishra.*;" %>
 
+<%-- Extract the authenticated user's credentials from request attributes --%>
 <%
 	String Username = new String("");
 	Username = String.valueOf(request.getAttribute("Username"));

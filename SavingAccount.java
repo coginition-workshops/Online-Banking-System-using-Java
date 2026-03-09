@@ -8,11 +8,58 @@ import java.lang.*; //including Java packages used by this program
 import java.sql.*;
 import com.mishra.*;
 
+/**
+ * Represents a savings account in the online banking system.
+ * <p>
+ * This entity class manages all operations related to savings accounts, including
+ * opening new accounts, depositing and withdrawing funds, and retrieving account
+ * information. It mirrors the structure of {@link CheckingAccount} but operates
+ * on the {@code SavingAccount} table in the database.
+ * </p>
+ *
+ * <h3>Database Table: SavingAccount</h3>
+ * <ul>
+ *   <li>{@code SavingAccountNumber} (VARCHAR(50), Primary Key) - Unique account identifier</li>
+ *   <li>{@code CustomerName} (VARCHAR(50)) - Account holder's full name</li>
+ *   <li>{@code Balance} (FLOAT) - Current account balance</li>
+ *   <li>{@code CustomerID} (VARCHAR(50), Foreign Key) - References {@code Account.Username}</li>
+ * </ul>
+ *
+ * @see Account
+ * @see CheckingAccount
+ * @see Transaction
+ * @see DBConnection
+ */
 public class SavingAccount
 {   //Instance Variables
-	private String SavingAccountNumber, CustomerName, CustomerID;
-	private float Balance = -1, Amount = -1;
 
+	/** The unique identifier for this savings account. */
+	private String SavingAccountNumber;
+
+	/** The full name of the account holder. */
+	private String CustomerName;
+
+	/** The customer ID (username) linking this account to the Account table. */
+	private String CustomerID;
+
+	/** The current balance of the savings account. Defaults to -1 (uninitialized). */
+	private float Balance = -1;
+
+	/** The amount for the current transaction (deposit, withdrawal, or opening deposit). Defaults to -1 (uninitialized). */
+	private float Amount = -1;
+
+	/**
+	 * Constructs a SavingAccount for opening a new account or performing transactions.
+	 * <p>
+	 * Used when creating a new savings account or performing deposit/withdrawal operations
+	 * that require the account number, customer details, and a monetary amount.
+	 * </p>
+	 *
+	 * @param SA_Num    the savings account number
+	 * @param Cust_Name the customer's full name
+	 * @param Cust_ID   the customer ID (username from Account table)
+	 * @param Amt       the monetary amount as a string (parsed to float)
+	 */
 	public SavingAccount(String SA_Num, String Cust_Name, String Cust_ID, String Amt) { //Constructor One with three parameters
 		SavingAccountNumber = SA_Num;
 		CustomerName = Cust_Name;
@@ -20,11 +67,40 @@ public class SavingAccount
 		Amount = Float.parseFloat(Amt);
 	}
 
+	/**
+	 * Constructs a SavingAccount with only the account number.
+	 * <p>
+	 * Used for retrieving account information such as the balance when only
+	 * the account number is known.
+	 * </p>
+	 *
+	 * @param SA_Num the savings account number
+	 */
 	public SavingAccount(String SA_Num) { //Constructor Two with one parameter
 		SavingAccountNumber = SA_Num;
 	}
+
+	/**
+	 * Constructs a SavingAccount with no parameters.
+	 * <p>
+	 * Used when the account number needs to be fetched from the database
+	 * (e.g., via {@link #getAccno(String)}).
+	 * </p>
+	 */
 	public SavingAccount(){
 	}
+
+	/**
+	 * Opens a new savings account by inserting a record into the database.
+	 * <p>
+	 * First checks if an account with the same account number already exists.
+	 * If not, inserts a new row with the account number, customer name, initial
+	 * balance (from the Amount field), and customer ID.
+	 * </p>
+	 *
+	 * @return {@code true} if the account was successfully created;
+	 *         {@code false} if the account number already exists or a database error occurred
+	 */
     public boolean openAcct() {
 	     boolean done = false;
 				try {
@@ -62,6 +138,16 @@ public class SavingAccount
 			    }
 	    return done;
 	}
+	/**
+	 * Retrieves the savings account number associated with a given customer ID.
+	 * <p>
+	 * Queries the {@code SavingAccount} table for the account number matching
+	 * the provided customer ID.
+	 * </p>
+	 *
+	 * @param C_ID the customer ID (username) to look up
+	 * @return the savings account number, or {@code null} if not found
+	 */
 	public String getAccno(String C_ID) {  //Method to return a SavingAccount No.
 				try {
 				        DBConnection ToDB = new DBConnection(); //Have a connection to the DB
@@ -90,6 +176,16 @@ public class SavingAccount
 			    }
 			    return SavingAccountNumber;
 	}
+	/**
+	 * Retrieves the current balance of this savings account.
+	 * <p>
+	 * Uses the internally stored {@code SavingAccountNumber} to query the database
+	 * for the current balance.
+	 * </p>
+	 *
+	 * @return the current balance, or {@code -1.0} if the account was not found
+	 *         or an error occurred
+	 */
     public float getBalance() {  //Method to return a SavingAccount balance
 		try {
 		        DBConnection ToDB = new DBConnection(); //Have a connection to the DB
@@ -123,6 +219,17 @@ public class SavingAccount
 	    return Balance;
 	}
 
+	/**
+	 * Retrieves the current balance for a specified savings account number.
+	 * <p>
+	 * An overloaded version of {@link #getBalance()} that accepts an explicit
+	 * account number parameter, useful when querying a different account.
+	 * </p>
+	 *
+	 * @param SaveAcctNumber the savings account number to look up
+	 * @return the current balance, or {@code -1.0} if the account was not found
+	 *         or an error occurred
+	 */
     public float getBalance(String SaveAcctNumber) {  //Method to return a SavingAccount balance
 		try {
 		        DBConnection ToDB = new DBConnection(); //Have a connection to the DB
@@ -155,6 +262,18 @@ public class SavingAccount
 	    }
 	    return Balance;
 	}
+	/**
+	 * Deposits funds into this savings account.
+	 * <p>
+	 * Retrieves the current balance for the account matching both the stored
+	 * account number and the provided customer ID, adds the deposit amount,
+	 * and updates the balance in the database.
+	 * </p>
+	 *
+	 * @param C_ID the customer ID used to verify account ownership
+	 * @return {@code true} if the deposit was successful;
+	 *         {@code false} if account/customer validation failed or a database error occurred
+	 */
 	public boolean deposit(String C_ID){
 
 				boolean done= !SavingAccountNumber.equals("") && !CustomerID.equals("");
@@ -199,6 +318,19 @@ public class SavingAccount
 
 				return done;
 		}
+		/**
+		 * Withdraws funds from this savings account.
+		 * <p>
+		 * Retrieves the current balance for the account matching both the stored
+		 * account number and the provided customer ID. If the balance is sufficient
+		 * (greater than or equal to the withdrawal amount), deducts the amount and
+		 * updates the database.
+		 * </p>
+		 *
+		 * @param C_ID the customer ID used to verify account ownership
+		 * @return {@code true} if validation passed (account number, customer ID non-empty, and balance non-zero);
+		 *         note that insufficient funds do not change the return value but prevent the withdrawal
+		 */
 		public boolean Withdraw(String C_ID){
 
 				boolean done = !SavingAccountNumber.equals("") && !CustomerID.equals("") && !(Balance == 0);

@@ -5,8 +5,23 @@
 *******************************************************************************/
 -->
 
+<%-- 
+  Transfer.jsp - Transfer Funds Between Accounts Form
+  
+  Provides a form for transferring money between Checking and Savings accounts.
+  Users can select both the source (From) and destination (To) account types.
+  The form posts back to itself for processing.
+  
+  Form Fields:
+    - FromCheckingOrSavings: dropdown to select source account type
+    - ToCheckingOrSavings: dropdown to select destination account type
+    - AmountField: text input for the transfer amount
+    - UserID: hidden field containing the authenticated user's ID
+--%>
+
 <HTML><HEAD></HEAD>
 <BODY>
+    <!-- Transfer form - posts back to itself for server-side processing -->
     <FORM NAME="TransferForm" ACTION="/CSCI6810/Transfer.jsp" METHOD ="POST">
         <INPUT TYPE='hidden' NAME='UserID' VALUE='<%=request.getParameter("UserID")%>'>
 

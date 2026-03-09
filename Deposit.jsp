@@ -5,8 +5,22 @@
 *******************************************************************************/
 -->
 
+<%-- 
+  Deposit.jsp - Deposit Funds Form
+  
+  Provides a form for depositing money into either a Checking or Savings account.
+  The form posts back to itself for processing. The UserID is passed as a hidden
+  field to maintain the authenticated session context.
+  
+  Form Fields:
+    - CheckingOrSavings: dropdown to select target account type
+    - AmountField: text input for the deposit amount
+    - UserID: hidden field containing the authenticated user's ID
+--%>
+
 <HTML><HEAD></HEAD>
 <BODY>
+    <!-- Deposit form - posts back to itself for server-side processing -->
     <FORM NAME="DepositForm" ACTION="/CSCI6810/Deposit.jsp" METHOD ="POST">
         <INPUT TYPE='hidden' NAME='UserID' VALUE='<%=request.getParameter("UserID")%>'>
 

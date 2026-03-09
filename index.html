@@ -1,4 +1,21 @@
+<!--
+  index.html - Main Application Entry Point
+  
+  This is the root page of the Online Banking System. It defines a frameset
+  layout with three frames:
+  
+  Frame Structure:
+    1. 'logo' (top, 53px height): Displays the "Bank of Java" branding (Logo.html)
+    2. 'menu' (middle, 100px height): Contains the login form (login.html),
+       replaced by navigation tabs (afterlogin.jsp) after authentication
+    3. 'display' (bottom, remaining space): Main content area where banking
+       operation pages are loaded (initially shows Display.html)
+  
+  The frameset architecture allows navigation without full page reloads.
+  Links in the 'menu' frame target the 'display' frame to load operation pages.
+-->
 <HTML><HEAD><TITLE>Java Banking Project (Web Version)</TITLE></HEAD>
+<!-- Outer frameset: splits page into logo bar and main content area -->
 <FRAMESET ROWS = '53, *' FRAMEBORDER='0' FRAMESPACING='0' BORDER='0'>
     <FRAME NAME='logo' SRC='Logo.html'>
     <FRAMESET ROWs='100,*' FRAMEBORDER='0' FRAMESPACING='0' BORDER='0'>

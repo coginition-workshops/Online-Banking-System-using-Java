@@ -4,11 +4,31 @@
 *	Date: November, 2018													  *
 *******************************************************************************/
 -->
+
+<%-- 
+  AccountOverview.jsp - Account Balance Summary Page
+  
+  Displays the current balances for both the customer's Checking Account
+  and Savings Account. This is the default view shown after login.
+  
+  Request Parameters:
+    - UserID: the authenticated user's login ID (passed via URL)
+    - CustomerName: the user's full display name (passed via URL)
+  
+  Data Flow:
+    1. Retrieves UserID from request parameters
+    2. Creates CheckingAccount and SavingsAccount instances
+    3. Calls getAccountInfo() on each to load account data
+    4. Displays account type, last 4 digits of account number, and balance
+    5. Provides a Refresh button to reload current balances
+--%>
+
 <%@ page import="java.io.*" %>
 <%@ page import="java.util.*" %>
 <%@ page import="java.lang.*" %>
-<%@ page import="Com.Gandhi.*;" %>
+<%@ page import="Com.Gandhi.*;"%>
 
+<%-- Retrieve the authenticated user's ID and name from URL parameters --%>
 <%
 String UName = new String("");
 	UName = request.getParameter( "UserID" );

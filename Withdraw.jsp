@@ -5,8 +5,22 @@
 *******************************************************************************/
 -->
 
+<%-- 
+  Withdraw.jsp - Withdraw Funds Form
+  
+  Provides a form for withdrawing money from either a Checking or Savings account.
+  The withdrawal will only succeed if the account has sufficient balance.
+  The form posts to the WithdrawServlet for processing.
+  
+  Form Fields:
+    - CheckingOrSavings: dropdown to select source account type
+    - AmountField: text input for the withdrawal amount
+    - UserID: hidden field containing the authenticated user's ID
+--%>
+
 <HTML><HEAD></HEAD>
 <BODY>
+    <!-- Withdrawal form - posts to WithdrawServlet for server-side processing -->
     <FORM NAME="WithdrawForm" ACTION="/WithdrawServlet" METHOD ="POST">
         <INPUT TYPE='hidden' NAME='UserID' VALUE='<%=request.getParameter("UserID")%>'>
 

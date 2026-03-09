@@ -10,11 +10,63 @@ import java.util.*;
 //import Course.Java.ProSample.*;
 import com.mishra.*;
 
+/**
+ * Servlet controller that handles new user registration (sign-up) requests.
+ * <p>
+ * Processes registration form submissions from {@code SignUp.html}, creates a new
+ * user account via {@link Account#signUp()}, and either displays a success page
+ * with a login form or shows an error message.
+ * </p>
+ *
+ * <h3>Servlet Mapping</h3>
+ * <ul>
+ *   <li><b>URL Pattern:</b> {@code /SignUpServlet}</li>
+ *   <li><b>Method:</b> POST (GET delegates to POST)</li>
+ * </ul>
+ *
+ * <h3>Request Parameters</h3>
+ * <ul>
+ *   <li>{@code UsernameField} - The desired username</li>
+ *   <li>{@code PasswordField} - The desired password</li>
+ *   <li>{@code RePasswordField} - Password confirmation</li>
+ *   <li>{@code NameField} - The user's full name</li>
+ * </ul>
+ *
+ * <h3>Request Flow</h3>
+ * <ol>
+ *   <li>Receives POST from registration form</li>
+ *   <li>Creates {@link Account} instance with all form fields</li>
+ *   <li>Calls {@link Account#signUp()} to register</li>
+ *   <li>On success: displays congratulations page with embedded login form via {@link #showSuccess()}</li>
+ *   <li>On failure: outputs error message about existing/invalid username</li>
+ * </ol>
+ *
+ * @see Account
+ * @see LoginServlet
+ */
 public class SignUpServlet extends HttpServlet {
-   private String Username, Password, Re_enterPassword, CustomerName;
+
+   /** The desired username from the registration form. */
+   private String Username;
+
+   /** The desired password from the registration form. */
+   private String Password;
+
+   /** The re-entered password for confirmation. */
+   private String Re_enterPassword;
+
+   /** The user's full name from the registration form. */
+   private String CustomerName;
+
+   /** The output writer for sending responses to the client. */
    private PrintWriter output;
 
-   //a method called automatically to initialize the servlet
+   /**
+    * Initializes the servlet with default empty values for all form fields.
+    *
+    * @param config the servlet configuration object
+    * @throws ServletException if initialization fails
+    */
    public void init( ServletConfig config )
       throws ServletException
    {
@@ -26,15 +78,31 @@ public class SignUpServlet extends HttpServlet {
 
    }
 
-   //a method included in class HttpServlet to respond
-   //to post requests from a client.
+   /**
+    * Handles GET requests by delegating to {@link #doPost(HttpServletRequest, HttpServletResponse)}.
+    *
+    * @param req the HTTP request
+    * @param res the HTTP response
+    * @throws ServletException if a servlet error occurs
+    * @throws IOException      if an I/O error occurs
+    */
    public void doGet ( HttpServletRequest req, HttpServletResponse res )
       throws ServletException, IOException
    {	doPost(req, res);
    }
 
-   //a method included in class HttpServlet to respond
-   //to post requests from a client.
+   /**
+    * Processes registration form submissions.
+    * <p>
+    * Extracts form fields from the request, creates a new {@link Account},
+    * and either displays the success page or an error message.
+    * </p>
+    *
+    * @param req the HTTP request containing registration form parameters
+    * @param res the HTTP response
+    * @throws ServletException if a servlet error occurs
+    * @throws IOException      if an I/O error occurs
+    */
    public void doPost ( HttpServletRequest req, HttpServletResponse res )
       throws ServletException, IOException
    {
@@ -59,6 +127,14 @@ public class SignUpServlet extends HttpServlet {
            output.println("Account creation failed because of existing username or invalid username. Please try again!");
    }
 
+   /**
+    * Generates and displays the registration success HTML page.
+    * <p>
+    * Builds an HTML page with a congratulations message and an embedded
+    * login form pre-filled with the newly created username. Includes
+    * client-side JavaScript validation for the login fields.
+    * </p>
+    */
    public void showSuccess()
    {
         StringBuffer Buf = new StringBuffer();
@@ -110,7 +186,10 @@ public class SignUpServlet extends HttpServlet {
 		output.println(Buf.toString());
    }
 
-   //this "cleanup" method is called when a servlet is terminated by the server
+   /**
+    * Cleans up resources when the servlet is terminated by the server.
+    * Closes the output writer.
+    */
    public void destroy() {
        output.close();
    }
