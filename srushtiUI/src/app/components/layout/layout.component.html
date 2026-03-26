@@ -1,0 +1,119 @@
+<div class="app-layout" [class.sidebar-collapsed]="isSidebarCollapsed">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="brand">
+        <span class="brand-icon">S</span>
+        @if (!isSidebarCollapsed) {
+          <span class="brand-text">SrushtiUI</span>
+        }
+      </div>
+      <button class="toggle-btn" (click)="toggleSidebar()">
+        @if (isSidebarCollapsed) {
+          &#9776;
+        } @else {
+          &#10005;
+        }
+      </button>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a routerLink="/dashboard" routerLinkActive="active" class="nav-item">
+        <span class="nav-icon">&#127968;</span>
+        @if (!isSidebarCollapsed) {
+          <span class="nav-text">Dashboard</span>
+        }
+      </a>
+
+      <!-- Admin Only: User Registration -->
+      @if (authService.isAdmin) {
+        <div class="nav-section">
+          @if (!isSidebarCollapsed) {
+            <span class="nav-section-title">Admin</span>
+          }
+        </div>
+        <a routerLink="/user-registration" routerLinkActive="active" class="nav-item">
+          <span class="nav-icon">&#128100;</span>
+          @if (!isSidebarCollapsed) {
+            <span class="nav-text">User Registration</span>
+          }
+        </a>
+      }
+
+      <!-- Sales Section -->
+      <div class="nav-section">
+        @if (!isSidebarCollapsed) {
+          <span class="nav-section-title">Sales</span>
+        }
+      </div>
+      <a routerLink="/sales/add" routerLinkActive="active" class="nav-item">
+        <span class="nav-icon">&#10133;</span>
+        @if (!isSidebarCollapsed) {
+          <span class="nav-text">Add Sales Data</span>
+        }
+      </a>
+      <a routerLink="/sales/list" routerLinkActive="active" class="nav-item">
+        <span class="nav-icon">&#128203;</span>
+        @if (!isSidebarCollapsed) {
+          <span class="nav-text">List Sales Data</span>
+        }
+      </a>
+      <a routerLink="/sales/report" routerLinkActive="active" class="nav-item">
+        <span class="nav-icon">&#128200;</span>
+        @if (!isSidebarCollapsed) {
+          <span class="nav-text">Sales Report</span>
+        }
+      </a>
+
+      <!-- Purchase Section -->
+      <div class="nav-section">
+        @if (!isSidebarCollapsed) {
+          <span class="nav-section-title">Purchase</span>
+        }
+      </div>
+      <a routerLink="/purchase/entry" routerLinkActive="active" class="nav-item">
+        <span class="nav-icon">&#128722;</span>
+        @if (!isSidebarCollapsed) {
+          <span class="nav-text">Purchase Entry</span>
+        }
+      </a>
+      <a routerLink="/purchase/list" routerLinkActive="active" class="nav-item">
+        <span class="nav-icon">&#128196;</span>
+        @if (!isSidebarCollapsed) {
+          <span class="nav-text">Purchase List</span>
+        }
+      </a>
+      <a routerLink="/purchase/report" routerLinkActive="active" class="nav-item">
+        <span class="nav-icon">&#128202;</span>
+        @if (!isSidebarCollapsed) {
+          <span class="nav-text">Purchase Report</span>
+        }
+      </a>
+    </nav>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <header class="top-bar">
+      <div class="top-bar-left">
+        <button class="mobile-toggle" (click)="toggleSidebar()">&#9776;</button>
+        <h2 class="page-title">Sales & Purchase Management</h2>
+      </div>
+      <div class="top-bar-right">
+        <div class="user-info">
+          <span class="user-role" [class.admin]="authService.isAdmin">
+            {{ authService.currentUserValue?.role | uppercase }}
+          </span>
+          <span class="user-name">{{ authService.currentUserValue?.fullName }}</span>
+        </div>
+        <button class="logout-btn" (click)="logout()">
+          <span>&#9211;</span> Logout
+        </button>
+      </div>
+    </header>
+
+    <main class="content-area">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+</div>

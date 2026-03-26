@@ -1,0 +1,107 @@
+<div class="purchase-report">
+  <div class="page-header">
+    <h1>Purchase Report</h1>
+  </div>
+
+  <!-- Summary Cards -->
+  <div class="summary-grid">
+    <div class="summary-card">
+      <div class="summary-icon">&#128722;</div>
+      <div class="summary-info">
+        <span class="summary-label">Total Purchase Transactions</span>
+        <span class="summary-value">{{ totalPurchases }}</span>
+      </div>
+    </div>
+    <div class="summary-card expenditure">
+      <div class="summary-icon">&#8377;</div>
+      <div class="summary-info">
+        <span class="summary-label">Total Expenditure</span>
+        <span class="summary-value">&#8377;{{ totalExpenditure | number }}</span>
+      </div>
+    </div>
+    <div class="summary-card avg">
+      <div class="summary-icon">&#128202;</div>
+      <div class="summary-info">
+        <span class="summary-label">Average Purchase Value</span>
+        <span class="summary-value">&#8377;{{ (totalPurchases > 0 ? totalExpenditure / totalPurchases : 0) | number:'1.0-0' }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Breakdown Section -->
+  <div class="breakdown-grid">
+    <!-- Category Breakdown -->
+    <div class="breakdown-card">
+      <h2>Category Breakdown</h2>
+      <div class="breakdown-table">
+        <table>
+          <thead>
+            <tr>
+              <th>Category</th>
+              <th>Transactions</th>
+              <th>Expenditure</th>
+              <th>Share</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of categoryBreakdown; track item.category) {
+              <tr>
+                <td><span class="category-badge">{{ item.category }}</span></td>
+                <td>{{ item.count }}</td>
+                <td class="amount">&#8377;{{ item.expenditure | number }}</td>
+                <td>
+                  <div class="progress-bar">
+                    <div class="progress-fill" [style.width.%]="getPercentage(item.expenditure, totalExpenditure)"></div>
+                    <span class="progress-text">{{ getPercentage(item.expenditure, totalExpenditure) }}%</span>
+                  </div>
+                </td>
+              </tr>
+            }
+            @if (categoryBreakdown.length === 0) {
+              <tr>
+                <td colspan="4" class="no-data">No data available</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Payment Method Breakdown -->
+    <div class="breakdown-card">
+      <h2>Payment Method Breakdown</h2>
+      <div class="breakdown-table">
+        <table>
+          <thead>
+            <tr>
+              <th>Payment Method</th>
+              <th>Transactions</th>
+              <th>Expenditure</th>
+              <th>Share</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of paymentMethodBreakdown; track item.method) {
+              <tr>
+                <td><span class="payment-badge">{{ item.method }}</span></td>
+                <td>{{ item.count }}</td>
+                <td class="amount">&#8377;{{ item.expenditure | number }}</td>
+                <td>
+                  <div class="progress-bar">
+                    <div class="progress-fill orange" [style.width.%]="getPercentage(item.expenditure, totalExpenditure)"></div>
+                    <span class="progress-text">{{ getPercentage(item.expenditure, totalExpenditure) }}%</span>
+                  </div>
+                </td>
+              </tr>
+            }
+            @if (paymentMethodBreakdown.length === 0) {
+              <tr>
+                <td colspan="4" class="no-data">No data available</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

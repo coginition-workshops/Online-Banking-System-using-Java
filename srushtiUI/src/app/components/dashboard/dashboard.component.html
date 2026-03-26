@@ -1,0 +1,126 @@
+<div class="dashboard">
+  <div class="welcome-section">
+    <h1>Welcome, {{ authService.currentUserValue?.fullName }}!</h1>
+    <p>Here's your business overview</p>
+  </div>
+
+  <!-- Stats Cards -->
+  <div class="stats-grid">
+    <div class="stat-card sales">
+      <div class="stat-icon">&#128200;</div>
+      <div class="stat-info">
+        <span class="stat-label">Total Sales</span>
+        <span class="stat-value">{{ totalSales }}</span>
+      </div>
+    </div>
+    <div class="stat-card revenue">
+      <div class="stat-icon">&#8377;</div>
+      <div class="stat-info">
+        <span class="stat-label">Total Revenue</span>
+        <span class="stat-value">&#8377;{{ totalRevenue | number }}</span>
+      </div>
+    </div>
+    <div class="stat-card purchases">
+      <div class="stat-icon">&#128722;</div>
+      <div class="stat-info">
+        <span class="stat-label">Total Purchases</span>
+        <span class="stat-value">{{ totalPurchases }}</span>
+      </div>
+    </div>
+    <div class="stat-card expenditure">
+      <div class="stat-icon">&#128176;</div>
+      <div class="stat-info">
+        <span class="stat-label">Total Expenditure</span>
+        <span class="stat-value">&#8377;{{ totalExpenditure | number }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Actions -->
+  <div class="quick-actions">
+    <h2>Quick Actions</h2>
+    <div class="actions-grid">
+      <a routerLink="/sales/add" class="action-card">
+        <span class="action-icon">&#10133;</span>
+        <span class="action-text">Add Sales</span>
+      </a>
+      <a routerLink="/purchase/entry" class="action-card">
+        <span class="action-icon">&#128722;</span>
+        <span class="action-text">New Purchase</span>
+      </a>
+      <a routerLink="/sales/report" class="action-card">
+        <span class="action-icon">&#128200;</span>
+        <span class="action-text">Sales Report</span>
+      </a>
+      <a routerLink="/purchase/report" class="action-card">
+        <span class="action-icon">&#128202;</span>
+        <span class="action-text">Purchase Report</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Recent Activity -->
+  <div class="recent-activity">
+    <div class="activity-section">
+      <h2>Recent Sales</h2>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Customer</th>
+              <th>Amount</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (sale of recentSales; track sale.salesDate) {
+              <tr>
+                <td>{{ sale.productName }}</td>
+                <td>{{ sale.customerName }}</td>
+                <td class="amount">&#8377;{{ sale.totalAmount | number }}</td>
+                <td>{{ sale.salesDate }}</td>
+              </tr>
+            }
+            @if (recentSales.length === 0) {
+              <tr>
+                <td colspan="4" class="no-data">No sales data available</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="activity-section">
+      <h2>Recent Purchases</h2>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Supplier</th>
+              <th>Amount</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (purchase of recentPurchases; track purchase.purchaseDate) {
+              <tr>
+                <td>{{ purchase.productName }}</td>
+                <td>{{ purchase.supplierName }}</td>
+                <td class="amount">&#8377;{{ purchase.totalAmount | number }}</td>
+                <td>{{ purchase.purchaseDate }}</td>
+              </tr>
+            }
+            @if (recentPurchases.length === 0) {
+              <tr>
+                <td colspan="4" class="no-data">No purchase data available</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

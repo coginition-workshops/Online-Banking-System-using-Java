@@ -1,0 +1,76 @@
+<div class="purchase-list">
+  <div class="page-header">
+    <h1>Purchase List</h1>
+    <button class="btn btn-primary" (click)="goToAddPurchase()">+ New Purchase Entry</button>
+  </div>
+
+  <!-- Filters -->
+  <div class="filters-card">
+    <div class="filter-row">
+      <div class="filter-group">
+        <input
+          type="text"
+          [(ngModel)]="searchTerm"
+          (ngModelChange)="filterPurchases()"
+          placeholder="Search by product or supplier name..."
+        />
+      </div>
+      <div class="filter-group">
+        <select [(ngModel)]="selectedCategory" (ngModelChange)="filterPurchases()">
+          <option value="">All Categories</option>
+          @for (cat of categories; track cat) {
+            <option [value]="cat">{{ cat }}</option>
+          }
+        </select>
+      </div>
+    </div>
+    <div class="filter-summary">
+      Showing {{ filteredPurchases.length }} of {{ purchaseData.length }} records | Total: &#8377;{{ getTotalAmount() | number }}
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="table-card">
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Product Name</th>
+            <th>Category</th>
+            <th>Qty</th>
+            <th>Unit Price</th>
+            <th>Total Amount</th>
+            <th>Supplier</th>
+            <th>Date</th>
+            <th>Payment</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (purchase of filteredPurchases; track purchase.id) {
+            <tr>
+              <td>{{ purchase.id }}</td>
+              <td class="product-name">{{ purchase.productName }}</td>
+              <td><span class="category-badge">{{ purchase.category }}</span></td>
+              <td>{{ purchase.quantity }}</td>
+              <td>&#8377;{{ purchase.unitPrice | number }}</td>
+              <td class="amount">&#8377;{{ purchase.totalAmount | number }}</td>
+              <td>{{ purchase.supplierName }}</td>
+              <td>{{ purchase.purchaseDate }}</td>
+              <td><span class="payment-badge">{{ purchase.paymentMethod }}</span></td>
+              <td>
+                <button class="btn-delete" (click)="deletePurchase(purchase.id)" title="Delete">&#128465;</button>
+              </td>
+            </tr>
+          }
+          @if (filteredPurchases.length === 0) {
+            <tr>
+              <td colspan="10" class="no-data">No purchase data found</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
