@@ -48,11 +48,11 @@
               <tr>
                 <td><span class="category-badge">{{ item.category }}</span></td>
                 <td>{{ item.count }}</td>
-                <td class="amount">&#8377;{{ item.revenue | number }}</td>
+                <td class="amount">&#8377;{{ item.amount | number }}</td>
                 <td>
                   <div class="progress-bar">
-                    <div class="progress-fill" [style.width.%]="getPercentage(item.revenue, totalRevenue)"></div>
-                    <span class="progress-text">{{ getPercentage(item.revenue, totalRevenue) }}%</span>
+                    <div class="progress-fill" [style.width.%]="getPercentage(item.amount, totalRevenue)"></div>
+                    <span class="progress-text">{{ getPercentage(item.amount, totalRevenue) }}%</span>
                   </div>
                 </td>
               </tr>
@@ -85,11 +85,11 @@
               <tr>
                 <td><span class="payment-badge">{{ item.method }}</span></td>
                 <td>{{ item.count }}</td>
-                <td class="amount">&#8377;{{ item.revenue | number }}</td>
+                <td class="amount">&#8377;{{ item.amount | number }}</td>
                 <td>
                   <div class="progress-bar">
-                    <div class="progress-fill green" [style.width.%]="getPercentage(item.revenue, totalRevenue)"></div>
-                    <span class="progress-text">{{ getPercentage(item.revenue, totalRevenue) }}%</span>
+                    <div class="progress-fill green" [style.width.%]="getPercentage(item.amount, totalRevenue)"></div>
+                    <span class="progress-text">{{ getPercentage(item.amount, totalRevenue) }}%</span>
                   </div>
                 </td>
               </tr>

@@ -1,0 +1,92 @@
+<div class="add-purchase-return">
+  <div class="page-header">
+    <h1>Purchase Return Entry</h1>
+    <button class="btn btn-secondary" (click)="goToList()">View Returns List</button>
+  </div>
+
+  @if (successMessage) {
+    <div class="alert alert-success">{{ successMessage }}</div>
+  }
+  @if (errorMessage) {
+    <div class="alert alert-error">{{ errorMessage }}</div>
+  }
+
+  <div class="form-card">
+    <form (ngSubmit)="onSubmit()">
+      <div class="form-row">
+        <div class="form-group">
+          <label for="productName">Product Name *</label>
+          <input type="text" id="productName" [(ngModel)]="returnEntry.productName" name="productName" placeholder="Enter product name" />
+        </div>
+        <div class="form-group">
+          <label for="category">Category *</label>
+          <select id="category" [(ngModel)]="returnEntry.category" name="category">
+            <option value="">Select category</option>
+            @for (cat of categories; track cat) {
+              <option [value]="cat">{{ cat }}</option>
+            }
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="quantity">Quantity *</label>
+          <input type="number" id="quantity" [(ngModel)]="returnEntry.quantity" name="quantity" min="1" placeholder="Enter quantity" />
+        </div>
+        <div class="form-group">
+          <label for="unitPrice">Unit Price (&#8377;) *</label>
+          <input type="number" id="unitPrice" [(ngModel)]="returnEntry.unitPrice" name="unitPrice" min="0" step="0.01" placeholder="Enter unit price" />
+        </div>
+        <div class="form-group">
+          <label>Refund Amount</label>
+          <div class="computed-value refund">&#8377;{{ totalAmount | number:'1.2-2' }}</div>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="supplierName">Supplier Name *</label>
+          <input type="text" id="supplierName" [(ngModel)]="returnEntry.supplierName" name="supplierName" placeholder="Enter supplier name" />
+        </div>
+        <div class="form-group">
+          <label for="returnDate">Return Date *</label>
+          <input type="date" id="returnDate" [(ngModel)]="returnEntry.returnDate" name="returnDate" />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="reason">Return Reason *</label>
+          <select id="reason" [(ngModel)]="returnEntry.reason" name="reason">
+            <option value="">Select reason</option>
+            @for (r of reasons; track r) {
+              <option [value]="r">{{ r }}</option>
+            }
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="refundMethod">Refund Method *</label>
+          <select id="refundMethod" [(ngModel)]="returnEntry.refundMethod" name="refundMethod">
+            <option value="">Select refund method</option>
+            @for (method of refundMethods; track method) {
+              <option [value]="method">{{ method }}</option>
+            }
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group full-width">
+          <label for="remarks">Remarks</label>
+          <input type="text" id="remarks" [(ngModel)]="returnEntry.remarks" name="remarks" placeholder="Optional remarks" />
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Add Purchase Return</button>
+        <button type="button" class="btn btn-secondary" (click)="goToList()">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>

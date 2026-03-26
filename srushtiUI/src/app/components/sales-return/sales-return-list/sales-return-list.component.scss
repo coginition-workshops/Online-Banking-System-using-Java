@@ -1,0 +1,170 @@
+.sales-return-list {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+
+  h1 {
+    font-size: 24px;
+    color: #b71c1c;
+    margin: 0;
+  }
+}
+
+.filters-card {
+  background: white;
+  border-radius: 12px;
+  padding: 16px 20px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  margin-bottom: 16px;
+}
+
+.filter-row {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.filter-group {
+  flex: 1;
+
+  input, select {
+    width: 100%;
+    padding: 10px 14px;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    font-size: 14px;
+    box-sizing: border-box;
+
+    &:focus {
+      outline: none;
+      border-color: #b71c1c;
+    }
+  }
+}
+
+.filter-summary {
+  font-size: 13px;
+  color: #666;
+}
+
+.table-card {
+  background: white;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.table-container {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+
+  th, td {
+    padding: 10px 12px;
+    text-align: left;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  th {
+    background: #f5f5f5;
+    color: #666;
+    font-weight: 600;
+    border-bottom: 2px solid #e0e0e0;
+  }
+
+  td {
+    border-bottom: 1px solid #f0f0f0;
+    color: #333;
+  }
+
+  tbody tr:hover {
+    background: #fafafa;
+  }
+}
+
+.product-name {
+  font-weight: 600;
+  color: #b71c1c !important;
+}
+
+.amount {
+  font-weight: 700;
+
+  &.refund {
+    color: #c62828 !important;
+  }
+}
+
+.category-badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  background: #fce4ec;
+  color: #b71c1c;
+}
+
+.reason-badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  background: #fff3e0;
+  color: #e65100;
+}
+
+.refund-badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  background: #e0f2f1;
+  color: #00695c;
+}
+
+.btn-delete {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 16px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  transition: background 0.2s;
+
+  &:hover {
+    background: #ffebee;
+  }
+}
+
+.no-data {
+  text-align: center;
+  color: #999;
+  padding: 32px !important;
+}
+
+.btn {
+  padding: 10px 24px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: all 0.2s;
+
+  &.btn-primary {
+    background: linear-gradient(135deg, #b71c1c, #c62828);
+    color: white;
+
+    &:hover { opacity: 0.9; }
+  }
+}

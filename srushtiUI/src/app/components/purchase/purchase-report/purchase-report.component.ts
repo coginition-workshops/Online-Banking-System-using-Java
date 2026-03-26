@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { PurchaseService } from '../../../services/purchase.service';
+import { CategoryBreakdown, PaymentMethodBreakdown } from '../../../utils/report.utils';
 
 @Component({
   selector: 'app-purchase-report',
@@ -12,8 +13,8 @@ import { PurchaseService } from '../../../services/purchase.service';
 export class PurchaseReportComponent implements OnInit {
   totalPurchases = 0;
   totalExpenditure = 0;
-  categoryBreakdown: { category: string; count: number; expenditure: number }[] = [];
-  paymentMethodBreakdown: { method: string; count: number; expenditure: number }[] = [];
+  categoryBreakdown: CategoryBreakdown[] = [];
+  paymentMethodBreakdown: PaymentMethodBreakdown[] = [];
 
   constructor(private purchaseService: PurchaseService) {}
 

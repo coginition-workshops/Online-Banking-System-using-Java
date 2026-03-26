@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable, of } from 'rxjs';
 import { PurchaseData } from '../models/purchase.model';
+import { buildCategoryBreakdown, buildPaymentMethodBreakdown, CategoryBreakdown, PaymentMethodBreakdown } from '../utils/report.utils';
 
 @Injectable({
   providedIn: 'root'
@@ -71,41 +72,14 @@ export class PurchaseService {
   getPurchaseReport(): Observable<{
     totalPurchases: number;
     totalExpenditure: number;
-    categoryBreakdown: { category: string; count: number; expenditure: number }[];
-    paymentMethodBreakdown: { method: string; count: number; expenditure: number }[];
+    categoryBreakdown: CategoryBreakdown[];
+    paymentMethodBreakdown: PaymentMethodBreakdown[];
   }> {
     const totalPurchases = this.purchaseData.length;
     const totalExpenditure = this.purchaseData.reduce((sum, p) => sum + p.totalAmount, 0);
+    const categoryBreakdown = buildCategoryBreakdown(this.purchaseData);
+    const paymentMethodBreakdown = buildPaymentMethodBreakdown(this.purchaseData);
 
-    const categoryMap = new Map<string, { count: number; expenditure: number }>();
-    this.purchaseData.forEach(p => {
-      const existing = categoryMap.get(p.category) || { count: 0, expenditure: 0 };
-      categoryMap.set(p.category, {
-        count: existing.count + 1,
-        expenditure: existing.expenditure + p.totalAmount
-      });
-    });
-
-    const paymentMap = new Map<string, { count: number; expenditure: number }>();
-    this.purchaseData.forEach(p => {
-      const existing = paymentMap.get(p.paymentMethod) || { count: 0, expenditure: 0 };
-      paymentMap.set(p.paymentMethod, {
-        count: existing.count + 1,
-        expenditure: existing.expenditure + p.totalAmount
-      });
-    });
-
-    return of({
-      totalPurchases,
-      totalExpenditure,
-      categoryBreakdown: Array.from(categoryMap.entries()).map(([category, data]) => ({
-        category,
-        ...data
-      })),
-      paymentMethodBreakdown: Array.from(paymentMap.entries()).map(([method, data]) => ({
-        method,
-        ...data
-      }))
-    });
+    return of({ totalPurchases, totalExpenditure, categoryBreakdown, paymentMethodBreakdown });
   }
 }

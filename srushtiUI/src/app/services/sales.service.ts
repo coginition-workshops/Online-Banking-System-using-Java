@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable, of } from 'rxjs';
 import { SalesData } from '../models/sales.model';
+import { buildCategoryBreakdown, buildPaymentMethodBreakdown, CategoryBreakdown, PaymentMethodBreakdown } from '../utils/report.utils';
 
 @Injectable({
   providedIn: 'root'
@@ -71,41 +72,14 @@ export class SalesService {
   getSalesReport(): Observable<{
     totalSales: number;
     totalRevenue: number;
-    categoryBreakdown: { category: string; count: number; revenue: number }[];
-    paymentMethodBreakdown: { method: string; count: number; revenue: number }[];
+    categoryBreakdown: CategoryBreakdown[];
+    paymentMethodBreakdown: PaymentMethodBreakdown[];
   }> {
     const totalSales = this.salesData.length;
     const totalRevenue = this.salesData.reduce((sum, s) => sum + s.totalAmount, 0);
+    const categoryBreakdown = buildCategoryBreakdown(this.salesData);
+    const paymentMethodBreakdown = buildPaymentMethodBreakdown(this.salesData);
 
-    const categoryMap = new Map<string, { count: number; revenue: number }>();
-    this.salesData.forEach(s => {
-      const existing = categoryMap.get(s.category) || { count: 0, revenue: 0 };
-      categoryMap.set(s.category, {
-        count: existing.count + 1,
-        revenue: existing.revenue + s.totalAmount
-      });
-    });
-
-    const paymentMap = new Map<string, { count: number; revenue: number }>();
-    this.salesData.forEach(s => {
-      const existing = paymentMap.get(s.paymentMethod) || { count: 0, revenue: 0 };
-      paymentMap.set(s.paymentMethod, {
-        count: existing.count + 1,
-        revenue: existing.revenue + s.totalAmount
-      });
-    });
-
-    return of({
-      totalSales,
-      totalRevenue,
-      categoryBreakdown: Array.from(categoryMap.entries()).map(([category, data]) => ({
-        category,
-        ...data
-      })),
-      paymentMethodBreakdown: Array.from(paymentMap.entries()).map(([method, data]) => ({
-        method,
-        ...data
-      }))
-    });
+    return of({ totalSales, totalRevenue, categoryBreakdown, paymentMethodBreakdown });
   }
 }

@@ -34,6 +34,34 @@
         <span class="stat-value">&#8377;{{ totalExpenditure | number }}</span>
       </div>
     </div>
+    <div class="stat-card sales-return">
+      <div class="stat-icon">&#128259;</div>
+      <div class="stat-info">
+        <span class="stat-label">Sales Returns</span>
+        <span class="stat-value">{{ totalSalesReturns }}</span>
+      </div>
+    </div>
+    <div class="stat-card sales-refund">
+      <div class="stat-icon">&#8377;</div>
+      <div class="stat-info">
+        <span class="stat-label">Sales Refunds</span>
+        <span class="stat-value">&#8377;{{ totalSalesRefund | number }}</span>
+      </div>
+    </div>
+    <div class="stat-card purchase-return">
+      <div class="stat-icon">&#128259;</div>
+      <div class="stat-info">
+        <span class="stat-label">Purchase Returns</span>
+        <span class="stat-value">{{ totalPurchaseReturns }}</span>
+      </div>
+    </div>
+    <div class="stat-card purchase-refund">
+      <div class="stat-icon">&#8377;</div>
+      <div class="stat-info">
+        <span class="stat-label">Purchase Refunds</span>
+        <span class="stat-value">&#8377;{{ totalPurchaseRefund | number }}</span>
+      </div>
+    </div>
   </div>
 
   <!-- Quick Actions -->

@@ -40,6 +40,10 @@
   &.revenue { border-color: #2e7d32; }
   &.purchases { border-color: #e65100; }
   &.expenditure { border-color: #c62828; }
+  &.sales-return { border-color: #b71c1c; }
+  &.sales-refund { border-color: #d32f2f; }
+  &.purchase-return { border-color: #e65100; }
+  &.purchase-refund { border-color: #f57c00; }
 
   .stat-icon {
     font-size: 32px;

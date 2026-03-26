@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { SalesService } from '../../../services/sales.service';
+import { CategoryBreakdown, PaymentMethodBreakdown } from '../../../utils/report.utils';
 
 @Component({
   selector: 'app-sales-report',
@@ -12,8 +13,8 @@ import { SalesService } from '../../../services/sales.service';
 export class SalesReportComponent implements OnInit {
   totalSales = 0;
   totalRevenue = 0;
-  categoryBreakdown: { category: string; count: number; revenue: number }[] = [];
-  paymentMethodBreakdown: { method: string; count: number; revenue: number }[] = [];
+  categoryBreakdown: CategoryBreakdown[] = [];
+  paymentMethodBreakdown: PaymentMethodBreakdown[] = [];
 
   constructor(private salesService: SalesService) {}
 

@@ -4,6 +4,8 @@ import { RouterModule } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { SalesService } from '../../services/sales.service';
 import { PurchaseService } from '../../services/purchase.service';
+import { SalesReturnService } from '../../services/sales-return.service';
+import { PurchaseReturnService } from '../../services/purchase-return.service';
 
 @Component({
   selector: 'app-dashboard',
@@ -17,13 +19,19 @@ export class DashboardComponent implements OnInit {
   totalRevenue = 0;
   totalPurchases = 0;
   totalExpenditure = 0;
+  totalSalesReturns = 0;
+  totalSalesRefund = 0;
+  totalPurchaseReturns = 0;
+  totalPurchaseRefund = 0;
   recentSales: { productName: string; customerName: string; totalAmount: number; salesDate: string }[] = [];
   recentPurchases: { productName: string; supplierName: string; totalAmount: number; purchaseDate: string }[] = [];
 
   constructor(
     public authService: AuthService,
     private salesService: SalesService,
-    private purchaseService: PurchaseService
+    private purchaseService: PurchaseService,
+    private salesReturnService: SalesReturnService,
+    private purchaseReturnService: PurchaseReturnService
   ) {}
 
   ngOnInit(): void {
@@ -57,6 +65,16 @@ export class DashboardComponent implements OnInit {
           totalAmount: p.totalAmount,
           purchaseDate: p.purchaseDate
         }));
+    });
+
+    this.salesReturnService.getReturnData().subscribe(data => {
+      this.totalSalesReturns = data.length;
+      this.totalSalesRefund = data.reduce((sum, r) => sum + r.totalAmount, 0);
+    });
+
+    this.purchaseReturnService.getReturnData().subscribe(data => {
+      this.totalPurchaseReturns = data.length;
+      this.totalPurchaseRefund = data.reduce((sum, r) => sum + r.totalAmount, 0);
     });
   }
 }
