@@ -1,0 +1,86 @@
+<div class="employee-list">
+  <div class="page-header">
+    <h1>Employee List</h1>
+    <button class="btn btn-primary" (click)="goToAddEmployee()">+ Add New Employee</button>
+  </div>
+
+  <!-- Filters -->
+  <div class="filters-card">
+    <div class="filter-row">
+      <div class="filter-group">
+        <input
+          type="text"
+          [(ngModel)]="searchTerm"
+          (ngModelChange)="filterEmployees()"
+          placeholder="Search by name, ID, or designation..."
+        />
+      </div>
+      <div class="filter-group">
+        <select [(ngModel)]="selectedDepartment" (ngModelChange)="filterEmployees()">
+          <option value="">All Departments</option>
+          @for (dept of departments; track dept) {
+            <option [value]="dept">{{ dept }}</option>
+          }
+        </select>
+      </div>
+      <div class="filter-group">
+        <select [(ngModel)]="selectedStatus" (ngModelChange)="filterEmployees()">
+          <option value="">All Statuses</option>
+          @for (st of statuses; track st) {
+            <option [value]="st">{{ st }}</option>
+          }
+        </select>
+      </div>
+    </div>
+    <div class="filter-summary">
+      Showing {{ filteredEmployees.length }} of {{ employeeData.length }} employees | Total Salary: &#8377;{{ getTotalSalary() | number }}
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="table-card">
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Emp ID</th>
+            <th>Employee Name</th>
+            <th>Department</th>
+            <th>Designation</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Joining Date</th>
+            <th>Salary</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (emp of filteredEmployees; track emp.id) {
+            <tr>
+              <td>{{ emp.id }}</td>
+              <td class="emp-id">{{ emp.employeeId }}</td>
+              <td class="employee-name">{{ emp.employeeName }}</td>
+              <td><span class="department-badge">{{ emp.department }}</span></td>
+              <td>{{ emp.designation }}</td>
+              <td>{{ emp.email }}</td>
+              <td>{{ emp.phone }}</td>
+              <td>{{ emp.joiningDate }}</td>
+              <td class="amount">&#8377;{{ emp.salary | number }}</td>
+              <td><span class="status-badge" [ngClass]="getStatusClass(emp.status)">{{ emp.status }}</span></td>
+              <td>
+                <button class="btn-delete" (click)="deleteEmployee(emp.id)" title="Delete">&#128465;</button>
+              </td>
+            </tr>
+          }
+          @if (filteredEmployees.length === 0) {
+            <tr>
+              <td colspan="11" class="no-data">No employees found</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

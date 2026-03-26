@@ -1,0 +1,156 @@
+<div class="payroll-report">
+  <div class="page-header">
+    <h1>Payroll Report</h1>
+    <button class="download-btn" (click)="downloadExcel()">
+      <span>&#128229;</span> Download Excel
+    </button>
+  </div>
+
+  <!-- Summary Cards -->
+  <div class="summary-grid">
+    <div class="summary-card">
+      <div class="summary-icon">&#128203;</div>
+      <div class="summary-info">
+        <span class="summary-label">Total Payroll Entries</span>
+        <span class="summary-value">{{ totalPayrolls }}</span>
+      </div>
+    </div>
+    <div class="summary-card gross">
+      <div class="summary-icon">&#8377;</div>
+      <div class="summary-info">
+        <span class="summary-label">Total Gross Salary</span>
+        <span class="summary-value">&#8377;{{ totalGrossSalary | number }}</span>
+      </div>
+    </div>
+    <div class="summary-card deductions">
+      <div class="summary-icon">&#128181;</div>
+      <div class="summary-info">
+        <span class="summary-label">Total Deductions</span>
+        <span class="summary-value">&#8377;{{ totalDeductions | number }}</span>
+      </div>
+    </div>
+    <div class="summary-card net">
+      <div class="summary-icon">&#128176;</div>
+      <div class="summary-info">
+        <span class="summary-label">Total Net Salary</span>
+        <span class="summary-value">&#8377;{{ totalNetSalary | number }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Breakdown Sections -->
+  <div class="breakdown-grid">
+    <!-- Department Breakdown -->
+    <div class="breakdown-card">
+      <h2>Department Breakdown</h2>
+      <div class="breakdown-table">
+        <table>
+          <thead>
+            <tr>
+              <th>Department</th>
+              <th>Entries</th>
+              <th>Net Salary</th>
+              <th>Share</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of departmentBreakdown; track item.department) {
+              <tr>
+                <td><span class="department-badge">{{ item.department }}</span></td>
+                <td>{{ item.count }}</td>
+                <td class="amount">&#8377;{{ item.amount | number }}</td>
+                <td>
+                  <div class="progress-bar">
+                    <div class="progress-fill" [style.width.%]="getPercentage(item.amount, totalNetSalary)"></div>
+                    <span class="progress-text">{{ getPercentage(item.amount, totalNetSalary) }}%</span>
+                  </div>
+                </td>
+              </tr>
+            }
+            @if (departmentBreakdown.length === 0) {
+              <tr>
+                <td colspan="4" class="no-data">No data available</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Monthly Breakdown -->
+    <div class="breakdown-card">
+      <h2>Monthly Breakdown</h2>
+      <div class="breakdown-table">
+        <table>
+          <thead>
+            <tr>
+              <th>Month</th>
+              <th>Entries</th>
+              <th>Net Salary</th>
+              <th>Share</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of monthlyBreakdown; track item.month) {
+              <tr>
+                <td><span class="month-badge">{{ item.month }}</span></td>
+                <td>{{ item.count }}</td>
+                <td class="amount">&#8377;{{ item.amount | number }}</td>
+                <td>
+                  <div class="progress-bar">
+                    <div class="progress-fill purple" [style.width.%]="getPercentage(item.amount, totalNetSalary)"></div>
+                    <span class="progress-text">{{ getPercentage(item.amount, totalNetSalary) }}%</span>
+                  </div>
+                </td>
+              </tr>
+            }
+            @if (monthlyBreakdown.length === 0) {
+              <tr>
+                <td colspan="4" class="no-data">No data available</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Payment Method Breakdown -->
+  <div class="payment-section">
+    <div class="breakdown-card">
+      <h2>Payment Method Breakdown</h2>
+      <div class="breakdown-table">
+        <table>
+          <thead>
+            <tr>
+              <th>Payment Method</th>
+              <th>Entries</th>
+              <th>Net Salary</th>
+              <th>Share</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of paymentMethodBreakdown; track item.method) {
+              <tr>
+                <td>{{ item.method }}</td>
+                <td>{{ item.count }}</td>
+                <td class="amount">&#8377;{{ item.amount | number }}</td>
+                <td>
+                  <div class="progress-bar">
+                    <div class="progress-fill green" [style.width.%]="getPercentage(item.amount, totalNetSalary)"></div>
+                    <span class="progress-text">{{ getPercentage(item.amount, totalNetSalary) }}%</span>
+                  </div>
+                </td>
+              </tr>
+            }
+            @if (paymentMethodBreakdown.length === 0) {
+              <tr>
+                <td colspan="4" class="no-data">No data available</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

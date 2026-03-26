@@ -1,0 +1,96 @@
+<div class="payroll-list">
+  <div class="page-header">
+    <h1>Payroll List</h1>
+    <button class="btn btn-primary" (click)="goToAddPayroll()">+ Add Payroll Entry</button>
+  </div>
+
+  <!-- Filters -->
+  <div class="filters-card">
+    <div class="filter-row">
+      <div class="filter-group">
+        <input
+          type="text"
+          [(ngModel)]="searchTerm"
+          (ngModelChange)="filterPayroll()"
+          placeholder="Search by employee name or ID..."
+        />
+      </div>
+      <div class="filter-group">
+        <select [(ngModel)]="selectedDepartment" (ngModelChange)="filterPayroll()">
+          <option value="">All Departments</option>
+          @for (dept of departments; track dept) {
+            <option [value]="dept">{{ dept }}</option>
+          }
+        </select>
+      </div>
+      <div class="filter-group">
+        <select [(ngModel)]="selectedMonth" (ngModelChange)="filterPayroll()">
+          <option value="">All Months</option>
+          @for (m of months; track m) {
+            <option [value]="m">{{ m }}</option>
+          }
+        </select>
+      </div>
+      <div class="filter-group">
+        <select [(ngModel)]="selectedStatus" (ngModelChange)="filterPayroll()">
+          <option value="">All Statuses</option>
+          @for (st of statuses; track st) {
+            <option [value]="st">{{ st }}</option>
+          }
+        </select>
+      </div>
+    </div>
+    <div class="filter-summary">
+      Showing {{ filteredPayroll.length }} of {{ payrollData.length }} entries | Gross: &#8377;{{ getTotalGross() | number }} | Deductions: &#8377;{{ getTotalDeductions() | number }} | Net: &#8377;{{ getTotalNet() | number }}
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="table-card">
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Emp ID</th>
+            <th>Employee Name</th>
+            <th>Department</th>
+            <th>Month</th>
+            <th>Gross Salary</th>
+            <th>Deductions</th>
+            <th>Net Salary</th>
+            <th>Payment Date</th>
+            <th>Method</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (payroll of filteredPayroll; track payroll.id) {
+            <tr>
+              <td>{{ payroll.id }}</td>
+              <td class="emp-id">{{ payroll.employeeId }}</td>
+              <td class="employee-name">{{ payroll.employeeName }}</td>
+              <td><span class="department-badge">{{ payroll.department }}</span></td>
+              <td>{{ payroll.month }} {{ payroll.year }}</td>
+              <td class="amount">&#8377;{{ payroll.grossSalary | number }}</td>
+              <td class="deduction">&#8377;{{ payroll.totalDeductions | number }}</td>
+              <td class="net-amount">&#8377;{{ payroll.netSalary | number }}</td>
+              <td>{{ payroll.paymentDate }}</td>
+              <td>{{ payroll.paymentMethod }}</td>
+              <td><span class="status-badge" [ngClass]="getStatusClass(payroll.status)">{{ payroll.status }}</span></td>
+              <td>
+                <button class="btn-delete" (click)="deletePayroll(payroll.id)" title="Delete">&#128465;</button>
+              </td>
+            </tr>
+          }
+          @if (filteredPayroll.length === 0) {
+            <tr>
+              <td colspan="12" class="no-data">No payroll data found</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

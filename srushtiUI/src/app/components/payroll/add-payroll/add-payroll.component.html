@@ -1,0 +1,150 @@
+<div class="add-payroll">
+  <div class="page-header">
+    <h1>Add Payroll Entry</h1>
+    <button class="btn btn-secondary" (click)="goToList()">View Payroll List</button>
+  </div>
+
+  @if (successMessage) {
+    <div class="alert alert-success">{{ successMessage }}</div>
+  }
+  @if (errorMessage) {
+    <div class="alert alert-error">{{ errorMessage }}</div>
+  }
+
+  <div class="form-card">
+    <form (ngSubmit)="onSubmit()">
+      <h3 class="section-title">Employee Details</h3>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="employeeName">Employee Name *</label>
+          <select id="employeeName" [(ngModel)]="payrollEntry.employeeName" name="employeeName" (ngModelChange)="onEmployeeSelect()">
+            <option value="">Select employee</option>
+            @for (name of employeeNames; track name) {
+              <option [value]="name">{{ name }}</option>
+            }
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="employeeId">Employee ID</label>
+          <input type="text" id="employeeId" [(ngModel)]="payrollEntry.employeeId" name="employeeId" placeholder="Auto-filled" readonly />
+        </div>
+        <div class="form-group">
+          <label for="department">Department</label>
+          <input type="text" id="department" [(ngModel)]="payrollEntry.department" name="department" placeholder="Auto-filled" readonly />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="month">Month *</label>
+          <select id="month" [(ngModel)]="payrollEntry.month" name="month">
+            <option value="">Select month</option>
+            @for (m of months; track m) {
+              <option [value]="m">{{ m }}</option>
+            }
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="year">Year *</label>
+          <select id="year" [(ngModel)]="payrollEntry.year" name="year">
+            @for (y of years; track y) {
+              <option [value]="y">{{ y }}</option>
+            }
+          </select>
+        </div>
+      </div>
+
+      <h3 class="section-title">Earnings</h3>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="basicSalary">Basic Salary (&#8377;) *</label>
+          <input type="number" id="basicSalary" [(ngModel)]="payrollEntry.basicSalary" name="basicSalary" min="0" step="1000" placeholder="Enter basic salary" />
+        </div>
+        <div class="form-group">
+          <label for="hra">HRA (&#8377;)</label>
+          <input type="number" id="hra" [(ngModel)]="payrollEntry.hra" name="hra" min="0" step="500" placeholder="House Rent Allowance" />
+        </div>
+        <div class="form-group">
+          <label for="da">DA (&#8377;)</label>
+          <input type="number" id="da" [(ngModel)]="payrollEntry.da" name="da" min="0" step="500" placeholder="Dearness Allowance" />
+        </div>
+        <div class="form-group">
+          <label for="otherAllowances">Other Allowances (&#8377;)</label>
+          <input type="number" id="otherAllowances" [(ngModel)]="payrollEntry.otherAllowances" name="otherAllowances" min="0" step="500" placeholder="Other allowances" />
+        </div>
+      </div>
+
+      <div class="computed-row">
+        <div class="computed-card gross">
+          <span class="computed-label">Gross Salary</span>
+          <span class="computed-value">&#8377;{{ grossSalary | number }}</span>
+        </div>
+      </div>
+
+      <h3 class="section-title">Deductions</h3>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="pf">PF (&#8377;)</label>
+          <input type="number" id="pf" [(ngModel)]="payrollEntry.pf" name="pf" min="0" step="500" placeholder="Provident Fund" />
+        </div>
+        <div class="form-group">
+          <label for="tax">Tax (&#8377;)</label>
+          <input type="number" id="tax" [(ngModel)]="payrollEntry.tax" name="tax" min="0" step="500" placeholder="Income Tax" />
+        </div>
+        <div class="form-group">
+          <label for="otherDeductions">Other Deductions (&#8377;)</label>
+          <input type="number" id="otherDeductions" [(ngModel)]="payrollEntry.otherDeductions" name="otherDeductions" min="0" step="100" placeholder="Other deductions" />
+        </div>
+      </div>
+
+      <div class="computed-row">
+        <div class="computed-card deductions">
+          <span class="computed-label">Total Deductions</span>
+          <span class="computed-value">&#8377;{{ totalDeductions | number }}</span>
+        </div>
+        <div class="computed-card net">
+          <span class="computed-label">Net Salary</span>
+          <span class="computed-value">&#8377;{{ netSalary | number }}</span>
+        </div>
+      </div>
+
+      <h3 class="section-title">Payment Details</h3>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="paymentDate">Payment Date *</label>
+          <input type="date" id="paymentDate" [(ngModel)]="payrollEntry.paymentDate" name="paymentDate" />
+        </div>
+        <div class="form-group">
+          <label for="paymentMethod">Payment Method *</label>
+          <select id="paymentMethod" [(ngModel)]="payrollEntry.paymentMethod" name="paymentMethod">
+            <option value="">Select payment method</option>
+            @for (pm of paymentMethods; track pm) {
+              <option [value]="pm">{{ pm }}</option>
+            }
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="status">Status *</label>
+          <select id="status" [(ngModel)]="payrollEntry.status" name="status">
+            <option value="">Select status</option>
+            @for (st of statuses; track st) {
+              <option [value]="st">{{ st }}</option>
+            }
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="remarks">Remarks</label>
+          <input type="text" id="remarks" [(ngModel)]="payrollEntry.remarks" name="remarks" placeholder="Optional remarks" />
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Add Payroll Entry</button>
+        <button type="button" class="btn btn-secondary" (click)="goToList()">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>

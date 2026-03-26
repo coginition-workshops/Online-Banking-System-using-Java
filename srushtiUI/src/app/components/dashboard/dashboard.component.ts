@@ -7,6 +7,8 @@ import { PurchaseService } from '../../services/purchase.service';
 import { SalesReturnService } from '../../services/sales-return.service';
 import { PurchaseReturnService } from '../../services/purchase-return.service';
 import { StockService } from '../../services/stock.service';
+import { EmployeeService } from '../../services/employee.service';
+import { PayrollService } from '../../services/payroll.service';
 
 @Component({
   selector: 'app-dashboard',
@@ -26,6 +28,10 @@ export class DashboardComponent implements OnInit {
   totalPurchaseRefund = 0;
   totalStockItems = 0;
   totalStockValue = 0;
+  totalEmployees = 0;
+  totalSalaryExpense = 0;
+  totalPayrolls = 0;
+  totalNetSalary = 0;
   recentSales: { productName: string; customerName: string; totalAmount: number; salesDate: string }[] = [];
   recentPurchases: { productName: string; supplierName: string; totalAmount: number; purchaseDate: string }[] = [];
 
@@ -35,7 +41,9 @@ export class DashboardComponent implements OnInit {
     private purchaseService: PurchaseService,
     private salesReturnService: SalesReturnService,
     private purchaseReturnService: PurchaseReturnService,
-    private stockService: StockService
+    private stockService: StockService,
+    private employeeService: EmployeeService,
+    private payrollService: PayrollService
   ) {}
 
   ngOnInit(): void {
@@ -84,6 +92,16 @@ export class DashboardComponent implements OnInit {
     this.stockService.getStockData().subscribe(data => {
       this.totalStockItems = data.length;
       this.totalStockValue = data.reduce((sum, s) => sum + s.totalValue, 0);
+    });
+
+    this.employeeService.getEmployeeData().subscribe(data => {
+      this.totalEmployees = data.length;
+      this.totalSalaryExpense = data.reduce((sum, e) => sum + e.salary, 0);
+    });
+
+    this.payrollService.getPayrollData().subscribe(data => {
+      this.totalPayrolls = data.length;
+      this.totalNetSalary = data.reduce((sum, p) => sum + p.netSalary, 0);
     });
   }
 }

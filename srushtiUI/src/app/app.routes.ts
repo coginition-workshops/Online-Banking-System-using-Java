@@ -18,6 +18,12 @@ import { PurchaseReturnReportComponent } from './components/purchase-return/purc
 import { AddStockComponent } from './components/stock/add-stock/add-stock.component';
 import { StockListComponent } from './components/stock/stock-list/stock-list.component';
 import { StockReportComponent } from './components/stock/stock-report/stock-report.component';
+import { AddEmployeeComponent } from './components/employee/add-employee/add-employee.component';
+import { EmployeeListComponent } from './components/employee/employee-list/employee-list.component';
+import { EmployeeReportComponent } from './components/employee/employee-report/employee-report.component';
+import { AddPayrollComponent } from './components/payroll/add-payroll/add-payroll.component';
+import { PayrollListComponent } from './components/payroll/payroll-list/payroll-list.component';
+import { PayrollReportComponent } from './components/payroll/payroll-report/payroll-report.component';
 import { authGuard, adminGuard } from './guards/auth.guard';
 
 export const routes: Routes = [
@@ -44,6 +50,12 @@ export const routes: Routes = [
       { path: 'stock/add', component: AddStockComponent },
       { path: 'stock/list', component: StockListComponent },
       { path: 'stock/report', component: StockReportComponent },
+      { path: 'employee/add', component: AddEmployeeComponent },
+      { path: 'employee/list', component: EmployeeListComponent },
+      { path: 'employee/report', component: EmployeeReportComponent },
+      { path: 'payroll/add', component: AddPayrollComponent },
+      { path: 'payroll/list', component: PayrollListComponent },
+      { path: 'payroll/report', component: PayrollReportComponent },
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' }
     ]
   },

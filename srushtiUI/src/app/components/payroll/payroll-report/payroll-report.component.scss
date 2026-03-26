@@ -1,0 +1,206 @@
+.payroll-report {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.page-header {
+  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  h1 {
+    font-size: 24px;
+    color: #6a1b9a;
+    margin: 0;
+  }
+}
+
+.download-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  background: #6a1b9a;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+
+  &:hover {
+    background: #7b1fa2;
+    box-shadow: 0 2px 8px rgba(106, 27, 154, 0.3);
+  }
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.summary-card {
+  background: white;
+  border-radius: 12px;
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  border-left: 4px solid #6a1b9a;
+
+  &.gross { border-color: #2e7d32; }
+  &.deductions { border-color: #c62828; }
+  &.net { border-color: #1565c0; }
+
+  .summary-icon {
+    font-size: 28px;
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f5f5f5;
+    border-radius: 12px;
+  }
+
+  .summary-info {
+    display: flex;
+    flex-direction: column;
+
+    .summary-label {
+      font-size: 13px;
+      color: #888;
+      margin-bottom: 4px;
+    }
+
+    .summary-value {
+      font-size: 22px;
+      font-weight: 700;
+      color: #333;
+    }
+  }
+}
+
+.breakdown-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.breakdown-card {
+  background: white;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+
+  h2 {
+    font-size: 16px;
+    color: #333;
+    margin: 0 0 16px;
+  }
+}
+
+.breakdown-table {
+  overflow-x: auto;
+}
+
+.payment-section {
+  margin-bottom: 16px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+
+  th, td {
+    padding: 10px 12px;
+    text-align: left;
+    font-size: 13px;
+  }
+
+  th {
+    background: #f5f5f5;
+    color: #666;
+    font-weight: 600;
+    border-bottom: 2px solid #e0e0e0;
+  }
+
+  td {
+    border-bottom: 1px solid #f0f0f0;
+    color: #333;
+  }
+
+  tbody tr:hover {
+    background: #fafafa;
+  }
+}
+
+.amount {
+  font-weight: 700;
+  color: #2e7d32 !important;
+}
+
+.department-badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  background: #f3e5f5;
+  color: #6a1b9a;
+}
+
+.month-badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  background: #e3f2fd;
+  color: #1565c0;
+}
+
+.progress-bar {
+  position: relative;
+  width: 100%;
+  height: 20px;
+  background: #f0f0f0;
+  border-radius: 10px;
+  overflow: hidden;
+  min-width: 80px;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #6a1b9a, #7b1fa2);
+  border-radius: 10px;
+  transition: width 0.5s ease;
+
+  &.purple {
+    background: linear-gradient(90deg, #1565c0, #1976d2);
+  }
+
+  &.green {
+    background: linear-gradient(90deg, #2e7d32, #43a047);
+  }
+}
+
+.progress-text {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 11px;
+  font-weight: 600;
+  color: #333;
+}
+
+.no-data {
+  text-align: center;
+  color: #999;
+  padding: 24px !important;
+}

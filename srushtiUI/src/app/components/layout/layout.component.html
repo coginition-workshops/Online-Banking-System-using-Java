@@ -40,6 +40,56 @@
         </a>
       }
 
+      <!-- Employee Section -->
+      <div class="nav-section">
+        @if (!isSidebarCollapsed) {
+          <span class="nav-section-title">Employee</span>
+        }
+      </div>
+      <a routerLink="/employee/add" routerLinkActive="active" class="nav-item">
+        <span class="nav-icon">&#128100;</span>
+        @if (!isSidebarCollapsed) {
+          <span class="nav-text">Add Employee</span>
+        }
+      </a>
+      <a routerLink="/employee/list" routerLinkActive="active" class="nav-item">
+        <span class="nav-icon">&#128203;</span>
+        @if (!isSidebarCollapsed) {
+          <span class="nav-text">Employee List</span>
+        }
+      </a>
+      <a routerLink="/employee/report" routerLinkActive="active" class="nav-item">
+        <span class="nav-icon">&#128202;</span>
+        @if (!isSidebarCollapsed) {
+          <span class="nav-text">Employee Report</span>
+        }
+      </a>
+
+      <!-- Payroll Section -->
+      <div class="nav-section">
+        @if (!isSidebarCollapsed) {
+          <span class="nav-section-title">Employee Payroll</span>
+        }
+      </div>
+      <a routerLink="/payroll/add" routerLinkActive="active" class="nav-item">
+        <span class="nav-icon">&#128176;</span>
+        @if (!isSidebarCollapsed) {
+          <span class="nav-text">Add Payroll</span>
+        }
+      </a>
+      <a routerLink="/payroll/list" routerLinkActive="active" class="nav-item">
+        <span class="nav-icon">&#128203;</span>
+        @if (!isSidebarCollapsed) {
+          <span class="nav-text">Payroll List</span>
+        }
+      </a>
+      <a routerLink="/payroll/report" routerLinkActive="active" class="nav-item">
+        <span class="nav-icon">&#128202;</span>
+        @if (!isSidebarCollapsed) {
+          <span class="nav-text">Payroll Report</span>
+        }
+      </a>
+
       <!-- Sales Section -->
       <div class="nav-section">
         @if (!isSidebarCollapsed) {

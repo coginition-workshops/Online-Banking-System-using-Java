@@ -76,6 +76,34 @@
         <span class="stat-value">&#8377;{{ totalStockValue | number }}</span>
       </div>
     </div>
+    <div class="stat-card employees">
+      <div class="stat-icon">&#128101;</div>
+      <div class="stat-info">
+        <span class="stat-label">Employees</span>
+        <span class="stat-value">{{ totalEmployees }}</span>
+      </div>
+    </div>
+    <div class="stat-card salary-expense">
+      <div class="stat-icon">&#8377;</div>
+      <div class="stat-info">
+        <span class="stat-label">Salary Expense</span>
+        <span class="stat-value">&#8377;{{ totalSalaryExpense | number }}</span>
+      </div>
+    </div>
+    <div class="stat-card payrolls">
+      <div class="stat-icon">&#128176;</div>
+      <div class="stat-info">
+        <span class="stat-label">Payroll Entries</span>
+        <span class="stat-value">{{ totalPayrolls }}</span>
+      </div>
+    </div>
+    <div class="stat-card net-salary">
+      <div class="stat-icon">&#8377;</div>
+      <div class="stat-info">
+        <span class="stat-label">Net Salary Paid</span>
+        <span class="stat-value">&#8377;{{ totalNetSalary | number }}</span>
+      </div>
+    </div>
   </div>
 
   <!-- Quick Actions -->
@@ -101,6 +129,14 @@
       <a routerLink="/stock/add" class="action-card">
         <span class="action-icon">&#128230;</span>
         <span class="action-text">Add Stock</span>
+      </a>
+      <a routerLink="/employee/add" class="action-card">
+        <span class="action-icon">&#128100;</span>
+        <span class="action-text">Add Employee</span>
+      </a>
+      <a routerLink="/payroll/add" class="action-card">
+        <span class="action-icon">&#128176;</span>
+        <span class="action-text">Add Payroll</span>
       </a>
     </div>
   </div>

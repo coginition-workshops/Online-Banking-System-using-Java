@@ -1,0 +1,94 @@
+<div class="employee-report">
+  <div class="page-header">
+    <h1>Employee Report</h1>
+    <button class="download-btn" (click)="downloadExcel()">
+      <span>&#128229;</span> Download Excel
+    </button>
+  </div>
+
+  <!-- Summary Cards -->
+  <div class="summary-grid">
+    <div class="summary-card">
+      <div class="summary-icon">&#128101;</div>
+      <div class="summary-info">
+        <span class="summary-label">Total Employees</span>
+        <span class="summary-value">{{ totalEmployees }}</span>
+      </div>
+    </div>
+    <div class="summary-card salary">
+      <div class="summary-icon">&#8377;</div>
+      <div class="summary-info">
+        <span class="summary-label">Total Salary Expense</span>
+        <span class="summary-value">&#8377;{{ totalSalary | number }}</span>
+      </div>
+    </div>
+    <div class="summary-card active">
+      <div class="summary-icon">&#9989;</div>
+      <div class="summary-info">
+        <span class="summary-label">Active Employees</span>
+        <span class="summary-value">{{ activeCount }}</span>
+      </div>
+    </div>
+    <div class="summary-card avg">
+      <div class="summary-icon">&#128202;</div>
+      <div class="summary-info">
+        <span class="summary-label">Average Salary</span>
+        <span class="summary-value">&#8377;{{ (totalEmployees > 0 ? totalSalary / totalEmployees : 0) | number:'1.0-0' }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Breakdown Sections -->
+  <div class="breakdown-grid">
+    <!-- Department Breakdown -->
+    <div class="breakdown-card">
+      <h2>Department Breakdown</h2>
+      <div class="breakdown-table">
+        <table>
+          <thead>
+            <tr>
+              <th>Department</th>
+              <th>Employees</th>
+              <th>Salary</th>
+              <th>Share</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of departmentBreakdown; track item.department) {
+              <tr>
+                <td><span class="department-badge">{{ item.department }}</span></td>
+                <td>{{ item.count }}</td>
+                <td class="amount">&#8377;{{ item.amount | number }}</td>
+                <td>
+                  <div class="progress-bar">
+                    <div class="progress-fill" [style.width.%]="getPercentage(item.amount, totalSalary)"></div>
+                    <span class="progress-text">{{ getPercentage(item.amount, totalSalary) }}%</span>
+                  </div>
+                </td>
+              </tr>
+            }
+            @if (departmentBreakdown.length === 0) {
+              <tr>
+                <td colspan="4" class="no-data">No data available</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Status Breakdown -->
+    <div class="breakdown-card">
+      <h2>Status Breakdown</h2>
+      <div class="status-grid">
+        @for (item of statusBreakdown; track item.status) {
+          <div class="status-card" [ngClass]="getStatusClass(item.status)">
+            <div class="status-label">{{ item.status }}</div>
+            <div class="status-count">{{ item.count }} employees</div>
+            <div class="status-value">&#8377;{{ item.amount | number }}</div>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+</div>
