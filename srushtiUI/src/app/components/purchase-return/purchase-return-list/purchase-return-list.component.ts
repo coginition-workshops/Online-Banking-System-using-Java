@@ -25,10 +25,15 @@ export class PurchaseReturnListComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
+    this.loadData();
+  }
+
+  private loadData(): void {
     this.purchaseReturnService.getReturnData().subscribe(data => {
       this.returnData = data;
       this.filteredReturns = data;
       this.categories = [...new Set(data.map(r => r.category))];
+      this.filterReturns();
     });
   }
 
@@ -45,7 +50,7 @@ export class PurchaseReturnListComponent implements OnInit {
   deleteReturn(id: number): void {
     if (confirm('Are you sure you want to delete this purchase return entry?')) {
       this.purchaseReturnService.deleteReturnData(id).subscribe(() => {
-        this.filterReturns();
+        this.loadData();
       });
     }
   }

@@ -48,21 +48,24 @@ export class AddPayrollComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    this.employeeNames = this.employeeService.getEmployeeNames();
+    this.employeeService.getEmployeeNames().subscribe(names => {
+      this.employeeNames = names;
+    });
   }
 
   onEmployeeSelect(): void {
-    const emp = this.employeeService.getEmployeeByName(this.payrollEntry.employeeName);
-    if (emp) {
-      this.payrollEntry.employeeId = emp.employeeId;
-      this.payrollEntry.department = emp.department;
-      this.payrollEntry.basicSalary = Math.round(emp.salary * 0.58);
-      this.payrollEntry.hra = Math.round(emp.salary * 0.24);
-      this.payrollEntry.da = Math.round(emp.salary * 0.12);
-      this.payrollEntry.otherAllowances = emp.salary - this.payrollEntry.basicSalary - this.payrollEntry.hra - this.payrollEntry.da;
-      this.payrollEntry.pf = Math.round(this.payrollEntry.basicSalary * 0.12);
-      this.payrollEntry.tax = Math.round(emp.salary * 0.1);
-    }
+    this.employeeService.getEmployeeByName(this.payrollEntry.employeeName).subscribe(emp => {
+      if (emp) {
+        this.payrollEntry.employeeId = emp.employeeId;
+        this.payrollEntry.department = emp.department;
+        this.payrollEntry.basicSalary = Math.round(emp.salary * 0.58);
+        this.payrollEntry.hra = Math.round(emp.salary * 0.24);
+        this.payrollEntry.da = Math.round(emp.salary * 0.12);
+        this.payrollEntry.otherAllowances = emp.salary - this.payrollEntry.basicSalary - this.payrollEntry.hra - this.payrollEntry.da;
+        this.payrollEntry.pf = Math.round(this.payrollEntry.basicSalary * 0.12);
+        this.payrollEntry.tax = Math.round(emp.salary * 0.1);
+      }
+    });
   }
 
   get grossSalary(): number {

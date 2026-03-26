@@ -1,7 +1,8 @@
 import { Injectable } from '@angular/core';
-import { BehaviorSubject, Observable, of } from 'rxjs';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
 import { EmployeeData } from '../models/employee.model';
-import { buildCategoryBreakdown, CategoryBreakdown } from '../utils/report.utils';
+import { environment } from '../../environments/environment';
 
 export interface DepartmentBreakdown {
   department: string;
@@ -19,94 +20,20 @@ export interface StatusBreakdown {
   providedIn: 'root'
 })
 export class EmployeeService {
-  private employeeData: EmployeeData[] = [
-    {
-      id: 1,
-      employeeName: 'Rahul Sharma',
-      employeeId: 'EMP001',
-      department: 'Engineering',
-      designation: 'Senior Developer',
-      email: 'rahul.sharma@company.com',
-      phone: '9876543210',
-      joiningDate: '2024-01-15',
-      salary: 85000,
-      status: 'Active',
-      remarks: 'Team lead'
-    },
-    {
-      id: 2,
-      employeeName: 'Priya Patel',
-      employeeId: 'EMP002',
-      department: 'HR',
-      designation: 'HR Manager',
-      email: 'priya.patel@company.com',
-      phone: '9876543211',
-      joiningDate: '2023-06-10',
-      salary: 72000,
-      status: 'Active',
-      remarks: ''
-    },
-    {
-      id: 3,
-      employeeName: 'Amit Kumar',
-      employeeId: 'EMP003',
-      department: 'Finance',
-      designation: 'Accountant',
-      email: 'amit.kumar@company.com',
-      phone: '9876543212',
-      joiningDate: '2024-03-20',
-      salary: 55000,
-      status: 'Active',
-      remarks: 'Probation period'
-    },
-    {
-      id: 4,
-      employeeName: 'Sneha Gupta',
-      employeeId: 'EMP004',
-      department: 'Marketing',
-      designation: 'Marketing Executive',
-      email: 'sneha.gupta@company.com',
-      phone: '9876543213',
-      joiningDate: '2022-11-01',
-      salary: 48000,
-      status: 'On Leave',
-      remarks: 'Maternity leave'
-    },
-    {
-      id: 5,
-      employeeName: 'Vikram Singh',
-      employeeId: 'EMP005',
-      department: 'Engineering',
-      designation: 'Junior Developer',
-      email: 'vikram.singh@company.com',
-      phone: '9876543214',
-      joiningDate: '2025-01-10',
-      salary: 45000,
-      status: 'Active',
-      remarks: ''
-    }
-  ];
+  private apiUrl = `${environment.apiBaseUrl}/employee`;
 
-  private employeeSubject = new BehaviorSubject<EmployeeData[]>(this.employeeData);
+  constructor(private http: HttpClient) {}
 
   getEmployeeData(): Observable<EmployeeData[]> {
-    return this.employeeSubject.asObservable();
+    return this.http.get<EmployeeData[]>(this.apiUrl);
   }
 
   addEmployee(data: Omit<EmployeeData, 'id'>): Observable<EmployeeData> {
-    const newEmployee: EmployeeData = {
-      ...data,
-      id: this.employeeData.length > 0 ? Math.max(...this.employeeData.map(e => e.id)) + 1 : 1
-    };
-    this.employeeData.push(newEmployee);
-    this.employeeSubject.next([...this.employeeData]);
-    return of(newEmployee);
+    return this.http.post<EmployeeData>(this.apiUrl, data);
   }
 
   deleteEmployee(id: number): Observable<boolean> {
-    this.employeeData = this.employeeData.filter(e => e.id !== id);
-    this.employeeSubject.next([...this.employeeData]);
-    return of(true);
+    return this.http.delete<boolean>(`${this.apiUrl}/${id}`);
   }
 
   getEmployeeReport(): Observable<{
@@ -116,46 +43,20 @@ export class EmployeeService {
     departmentBreakdown: DepartmentBreakdown[];
     statusBreakdown: StatusBreakdown[];
   }> {
-    const totalEmployees = this.employeeData.length;
-    const totalSalary = this.employeeData.reduce((sum, e) => sum + e.salary, 0);
-    const activeCount = this.employeeData.filter(e => e.status === 'Active').length;
-    const departmentBreakdown = this.buildDepartmentBreakdown();
-    const statusBreakdown = this.buildStatusBreakdown();
-
-    return of({ totalEmployees, totalSalary, activeCount, departmentBreakdown, statusBreakdown });
+    return this.http.get<{
+      totalEmployees: number;
+      totalSalary: number;
+      activeCount: number;
+      departmentBreakdown: DepartmentBreakdown[];
+      statusBreakdown: StatusBreakdown[];
+    }>(`${this.apiUrl}/report`);
   }
 
-  getEmployeeNames(): string[] {
-    return this.employeeData
-      .filter(e => e.status === 'Active')
-      .map(e => e.employeeName);
+  getEmployeeNames(): Observable<string[]> {
+    return this.http.get<string[]>(`${this.apiUrl}/names`);
   }
 
-  getEmployeeByName(name: string): EmployeeData | undefined {
-    return this.employeeData.find(e => e.employeeName === name);
-  }
-
-  private buildDepartmentBreakdown(): DepartmentBreakdown[] {
-    const map = new Map<string, { count: number; amount: number }>();
-    this.employeeData.forEach(item => {
-      const existing = map.get(item.department) || { count: 0, amount: 0 };
-      map.set(item.department, {
-        count: existing.count + 1,
-        amount: existing.amount + item.salary
-      });
-    });
-    return Array.from(map.entries()).map(([department, data]) => ({ department, ...data }));
-  }
-
-  private buildStatusBreakdown(): StatusBreakdown[] {
-    const map = new Map<string, { count: number; amount: number }>();
-    this.employeeData.forEach(item => {
-      const existing = map.get(item.status) || { count: 0, amount: 0 };
-      map.set(item.status, {
-        count: existing.count + 1,
-        amount: existing.amount + item.salary
-      });
-    });
-    return Array.from(map.entries()).map(([status, data]) => ({ status, ...data }));
+  getEmployeeByName(name: string): Observable<EmployeeData | undefined> {
+    return this.http.get<EmployeeData | undefined>(`${this.apiUrl}/by-name/${encodeURIComponent(name)}`);
   }
 }

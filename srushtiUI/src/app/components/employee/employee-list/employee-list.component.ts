@@ -27,11 +27,16 @@ export class EmployeeListComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
+    this.loadData();
+  }
+
+  private loadData(): void {
     this.employeeService.getEmployeeData().subscribe(data => {
       this.employeeData = data;
       this.filteredEmployees = data;
       this.departments = [...new Set(data.map(e => e.department))];
       this.statuses = [...new Set(data.map(e => e.status))];
+      this.filterEmployees();
     });
   }
 
@@ -50,7 +55,7 @@ export class EmployeeListComponent implements OnInit {
   deleteEmployee(id: number): void {
     if (confirm('Are you sure you want to delete this employee?')) {
       this.employeeService.deleteEmployee(id).subscribe(() => {
-        this.filterEmployees();
+        this.loadData();
       });
     }
   }

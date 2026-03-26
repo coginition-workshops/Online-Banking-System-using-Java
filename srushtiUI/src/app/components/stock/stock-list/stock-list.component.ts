@@ -27,11 +27,16 @@ export class StockListComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
+    this.loadData();
+  }
+
+  private loadData(): void {
     this.stockService.getStockData().subscribe(data => {
       this.stockData = data;
       this.filteredStock = data;
       this.categories = [...new Set(data.map(s => s.category))];
       this.statuses = [...new Set(data.map(s => s.status))];
+      this.filterStock();
     });
   }
 
@@ -49,7 +54,7 @@ export class StockListComponent implements OnInit {
   deleteStock(id: number): void {
     if (confirm('Are you sure you want to delete this stock entry?')) {
       this.stockService.deleteStockData(id).subscribe(() => {
-        this.filterStock();
+        this.loadData();
       });
     }
   }

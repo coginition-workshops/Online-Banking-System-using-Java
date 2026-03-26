@@ -25,10 +25,15 @@ export class PurchaseListComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
+    this.loadData();
+  }
+
+  private loadData(): void {
     this.purchaseService.getPurchaseData().subscribe(data => {
       this.purchaseData = data;
       this.filteredPurchases = data;
       this.categories = [...new Set(data.map(p => p.category))];
+      this.filterPurchases();
     });
   }
 
@@ -45,7 +50,7 @@ export class PurchaseListComponent implements OnInit {
   deletePurchase(id: number): void {
     if (confirm('Are you sure you want to delete this purchase entry?')) {
       this.purchaseService.deletePurchaseData(id).subscribe(() => {
-        this.filterPurchases();
+        this.loadData();
       });
     }
   }

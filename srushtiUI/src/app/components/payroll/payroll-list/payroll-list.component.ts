@@ -29,12 +29,17 @@ export class PayrollListComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
+    this.loadData();
+  }
+
+  private loadData(): void {
     this.payrollService.getPayrollData().subscribe(data => {
       this.payrollData = data;
       this.filteredPayroll = data;
       this.departments = [...new Set(data.map(p => p.department))];
       this.months = [...new Set(data.map(p => `${p.month} ${p.year}`))];
       this.statuses = [...new Set(data.map(p => p.status))];
+      this.filterPayroll();
     });
   }
 
@@ -53,7 +58,7 @@ export class PayrollListComponent implements OnInit {
   deletePayroll(id: number): void {
     if (confirm('Are you sure you want to delete this payroll entry?')) {
       this.payrollService.deletePayroll(id).subscribe(() => {
-        this.filterPayroll();
+        this.loadData();
       });
     }
   }

@@ -1,72 +1,28 @@
 import { Injectable } from '@angular/core';
-import { BehaviorSubject, Observable, of } from 'rxjs';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
 import { PurchaseData } from '../models/purchase.model';
-import { buildCategoryBreakdown, buildPaymentMethodBreakdown, CategoryBreakdown, PaymentMethodBreakdown } from '../utils/report.utils';
+import { environment } from '../../environments/environment';
+import { CategoryBreakdown, PaymentMethodBreakdown } from '../utils/report.utils';
 
 @Injectable({
   providedIn: 'root'
 })
 export class PurchaseService {
-  private purchaseData: PurchaseData[] = [
-    {
-      id: 1,
-      productName: 'Raw Material A',
-      category: 'Raw Materials',
-      quantity: 100,
-      unitPrice: 500,
-      totalAmount: 50000,
-      supplierName: 'ABC Suppliers',
-      purchaseDate: '2026-03-02',
-      paymentMethod: 'Bank Transfer',
-      remarks: 'Monthly supply'
-    },
-    {
-      id: 2,
-      productName: 'Packaging Material',
-      category: 'Packaging',
-      quantity: 500,
-      unitPrice: 50,
-      totalAmount: 25000,
-      supplierName: 'PackWell Ltd',
-      purchaseDate: '2026-03-08',
-      paymentMethod: 'Credit Card',
-      remarks: ''
-    },
-    {
-      id: 3,
-      productName: 'Office Supplies',
-      category: 'Stationery',
-      quantity: 200,
-      unitPrice: 150,
-      totalAmount: 30000,
-      supplierName: 'StatMart',
-      purchaseDate: '2026-03-15',
-      paymentMethod: 'Cash',
-      remarks: 'Quarterly purchase'
-    }
-  ];
+  private apiUrl = `${environment.apiBaseUrl}/purchase`;
 
-  private purchaseSubject = new BehaviorSubject<PurchaseData[]>(this.purchaseData);
+  constructor(private http: HttpClient) {}
 
   getPurchaseData(): Observable<PurchaseData[]> {
-    return this.purchaseSubject.asObservable();
+    return this.http.get<PurchaseData[]>(this.apiUrl);
   }
 
   addPurchaseData(data: Omit<PurchaseData, 'id' | 'totalAmount'>): Observable<PurchaseData> {
-    const newPurchase: PurchaseData = {
-      ...data,
-      id: this.purchaseData.length > 0 ? Math.max(...this.purchaseData.map(p => p.id)) + 1 : 1,
-      totalAmount: data.quantity * data.unitPrice
-    };
-    this.purchaseData.push(newPurchase);
-    this.purchaseSubject.next([...this.purchaseData]);
-    return of(newPurchase);
+    return this.http.post<PurchaseData>(this.apiUrl, data);
   }
 
   deletePurchaseData(id: number): Observable<boolean> {
-    this.purchaseData = this.purchaseData.filter(p => p.id !== id);
-    this.purchaseSubject.next([...this.purchaseData]);
-    return of(true);
+    return this.http.delete<boolean>(`${this.apiUrl}/${id}`);
   }
 
   getPurchaseReport(): Observable<{
@@ -75,11 +31,11 @@ export class PurchaseService {
     categoryBreakdown: CategoryBreakdown[];
     paymentMethodBreakdown: PaymentMethodBreakdown[];
   }> {
-    const totalPurchases = this.purchaseData.length;
-    const totalExpenditure = this.purchaseData.reduce((sum, p) => sum + p.totalAmount, 0);
-    const categoryBreakdown = buildCategoryBreakdown(this.purchaseData);
-    const paymentMethodBreakdown = buildPaymentMethodBreakdown(this.purchaseData);
-
-    return of({ totalPurchases, totalExpenditure, categoryBreakdown, paymentMethodBreakdown });
+    return this.http.get<{
+      totalPurchases: number;
+      totalExpenditure: number;
+      categoryBreakdown: CategoryBreakdown[];
+      paymentMethodBreakdown: PaymentMethodBreakdown[];
+    }>(`${this.apiUrl}/report`);
   }
 }

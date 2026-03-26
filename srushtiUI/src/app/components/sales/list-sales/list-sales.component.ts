@@ -25,10 +25,15 @@ export class ListSalesComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
+    this.loadData();
+  }
+
+  private loadData(): void {
     this.salesService.getSalesData().subscribe(data => {
       this.salesData = data;
       this.filteredSales = data;
       this.categories = [...new Set(data.map(s => s.category))];
+      this.filterSales();
     });
   }
 
@@ -45,7 +50,7 @@ export class ListSalesComponent implements OnInit {
   deleteSale(id: number): void {
     if (confirm('Are you sure you want to delete this sales entry?')) {
       this.salesService.deleteSalesData(id).subscribe(() => {
-        this.filterSales();
+        this.loadData();
       });
     }
   }
