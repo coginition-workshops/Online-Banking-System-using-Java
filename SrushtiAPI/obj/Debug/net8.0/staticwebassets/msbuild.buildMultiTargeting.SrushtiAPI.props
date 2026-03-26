@@ -1,3 +1,0 @@
-﻿<Project>
-  <Import Project="../build/SrushtiAPI.props" />
-</Project>
