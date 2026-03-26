@@ -1,0 +1,6 @@
+@SrushtiAPI_HostAddress = http://localhost:5229
+
+GET {{SrushtiAPI_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
