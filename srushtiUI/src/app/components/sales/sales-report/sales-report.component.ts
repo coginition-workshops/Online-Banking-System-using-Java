@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { SalesService } from '../../../services/sales.service';
 import { CategoryBreakdown, PaymentMethodBreakdown } from '../../../utils/report.utils';
+import { exportReportToExcel } from '../../../utils/excel-export.utils';
 
 @Component({
   selector: 'app-sales-report',
@@ -29,5 +30,19 @@ export class SalesReportComponent implements OnInit {
 
   getPercentage(value: number, total: number): number {
     return total > 0 ? Math.round((value / total) * 100) : 0;
+  }
+
+  downloadExcel(): void {
+    exportReportToExcel({
+      reportTitle: 'Sales Report',
+      totalLabel: 'Total Sales Transactions',
+      totalCount: this.totalSales,
+      amountLabel: 'Total Revenue',
+      totalAmount: this.totalRevenue,
+      categoryBreakdown: this.categoryBreakdown,
+      methodBreakdown: this.paymentMethodBreakdown,
+      methodColumnHeader: 'Payment Method',
+      amountColumnHeader: 'Revenue'
+    });
   }
 }
