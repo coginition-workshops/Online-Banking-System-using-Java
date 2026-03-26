@@ -62,6 +62,20 @@
         <span class="stat-value">&#8377;{{ totalPurchaseRefund | number }}</span>
       </div>
     </div>
+    <div class="stat-card stock">
+      <div class="stat-icon">&#128230;</div>
+      <div class="stat-info">
+        <span class="stat-label">Stock Items</span>
+        <span class="stat-value">{{ totalStockItems }}</span>
+      </div>
+    </div>
+    <div class="stat-card stock-value">
+      <div class="stat-icon">&#8377;</div>
+      <div class="stat-info">
+        <span class="stat-label">Stock Value</span>
+        <span class="stat-value">&#8377;{{ totalStockValue | number }}</span>
+      </div>
+    </div>
   </div>
 
   <!-- Quick Actions -->
@@ -83,6 +97,10 @@
       <a routerLink="/purchase/report" class="action-card">
         <span class="action-icon">&#128202;</span>
         <span class="action-text">Purchase Report</span>
+      </a>
+      <a routerLink="/stock/add" class="action-card">
+        <span class="action-icon">&#128230;</span>
+        <span class="action-text">Add Stock</span>
       </a>
     </div>
   </div>

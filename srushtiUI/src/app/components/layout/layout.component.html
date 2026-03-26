@@ -139,6 +139,31 @@
           <span class="nav-text">Purchase Return Report</span>
         }
       </a>
+
+      <!-- Stock Management Section -->
+      <div class="nav-section">
+        @if (!isSidebarCollapsed) {
+          <span class="nav-section-title">Stock Management</span>
+        }
+      </div>
+      <a routerLink="/stock/add" routerLinkActive="active" class="nav-item">
+        <span class="nav-icon">&#128230;</span>
+        @if (!isSidebarCollapsed) {
+          <span class="nav-text">Add Stock</span>
+        }
+      </a>
+      <a routerLink="/stock/list" routerLinkActive="active" class="nav-item">
+        <span class="nav-icon">&#128203;</span>
+        @if (!isSidebarCollapsed) {
+          <span class="nav-text">Stock List</span>
+        }
+      </a>
+      <a routerLink="/stock/report" routerLinkActive="active" class="nav-item">
+        <span class="nav-icon">&#128202;</span>
+        @if (!isSidebarCollapsed) {
+          <span class="nav-text">Stock Report</span>
+        }
+      </a>
     </nav>
   </aside>
 

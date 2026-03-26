@@ -1,0 +1,86 @@
+<div class="stock-list">
+  <div class="page-header">
+    <h1>Stock Inventory List</h1>
+    <button class="btn btn-primary" (click)="goToAddStock()">+ Add New Stock</button>
+  </div>
+
+  <!-- Filters -->
+  <div class="filters-card">
+    <div class="filter-row">
+      <div class="filter-group">
+        <input
+          type="text"
+          [(ngModel)]="searchTerm"
+          (ngModelChange)="filterStock()"
+          placeholder="Search by product or supplier name..."
+        />
+      </div>
+      <div class="filter-group">
+        <select [(ngModel)]="selectedCategory" (ngModelChange)="filterStock()">
+          <option value="">All Categories</option>
+          @for (cat of categories; track cat) {
+            <option [value]="cat">{{ cat }}</option>
+          }
+        </select>
+      </div>
+      <div class="filter-group">
+        <select [(ngModel)]="selectedStatus" (ngModelChange)="filterStock()">
+          <option value="">All Statuses</option>
+          @for (st of statuses; track st) {
+            <option [value]="st">{{ st }}</option>
+          }
+        </select>
+      </div>
+    </div>
+    <div class="filter-summary">
+      Showing {{ filteredStock.length }} of {{ stockData.length }} items | Qty: {{ getTotalQuantity() | number }} | Value: &#8377;{{ getTotalValue() | number }}
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="table-card">
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Product Name</th>
+            <th>Category</th>
+            <th>Qty</th>
+            <th>Unit Price</th>
+            <th>Total Value</th>
+            <th>Supplier</th>
+            <th>Location</th>
+            <th>Date</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (stock of filteredStock; track stock.id) {
+            <tr>
+              <td>{{ stock.id }}</td>
+              <td class="product-name">{{ stock.productName }}</td>
+              <td><span class="category-badge">{{ stock.category }}</span></td>
+              <td>{{ stock.quantity }}</td>
+              <td>&#8377;{{ stock.unitPrice | number }}</td>
+              <td class="amount">&#8377;{{ stock.totalValue | number }}</td>
+              <td>{{ stock.supplierName }}</td>
+              <td><span class="location-badge">{{ stock.location }}</span></td>
+              <td>{{ stock.stockDate }}</td>
+              <td><span class="status-badge" [ngClass]="getStatusClass(stock.status)">{{ stock.status }}</span></td>
+              <td>
+                <button class="btn-delete" (click)="deleteStock(stock.id)" title="Delete">&#128465;</button>
+              </td>
+            </tr>
+          }
+          @if (filteredStock.length === 0) {
+            <tr>
+              <td colspan="11" class="no-data">No stock data found</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

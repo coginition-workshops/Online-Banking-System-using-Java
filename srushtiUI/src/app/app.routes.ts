@@ -15,6 +15,9 @@ import { SalesReturnReportComponent } from './components/sales-return/sales-retu
 import { AddPurchaseReturnComponent } from './components/purchase-return/add-purchase-return/add-purchase-return.component';
 import { PurchaseReturnListComponent } from './components/purchase-return/purchase-return-list/purchase-return-list.component';
 import { PurchaseReturnReportComponent } from './components/purchase-return/purchase-return-report/purchase-return-report.component';
+import { AddStockComponent } from './components/stock/add-stock/add-stock.component';
+import { StockListComponent } from './components/stock/stock-list/stock-list.component';
+import { StockReportComponent } from './components/stock/stock-report/stock-report.component';
 import { authGuard, adminGuard } from './guards/auth.guard';
 
 export const routes: Routes = [
@@ -38,6 +41,9 @@ export const routes: Routes = [
       { path: 'purchase-return/add', component: AddPurchaseReturnComponent },
       { path: 'purchase-return/list', component: PurchaseReturnListComponent },
       { path: 'purchase-return/report', component: PurchaseReturnReportComponent },
+      { path: 'stock/add', component: AddStockComponent },
+      { path: 'stock/list', component: StockListComponent },
+      { path: 'stock/report', component: StockReportComponent },
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' }
     ]
   },

@@ -1,0 +1,92 @@
+<div class="add-stock">
+  <div class="page-header">
+    <h1>Add Stock Entry</h1>
+    <button class="btn btn-secondary" (click)="goToList()">View Stock List</button>
+  </div>
+
+  @if (successMessage) {
+    <div class="alert alert-success">{{ successMessage }}</div>
+  }
+  @if (errorMessage) {
+    <div class="alert alert-error">{{ errorMessage }}</div>
+  }
+
+  <div class="form-card">
+    <form (ngSubmit)="onSubmit()">
+      <div class="form-row">
+        <div class="form-group">
+          <label for="productName">Product Name *</label>
+          <input type="text" id="productName" [(ngModel)]="stockEntry.productName" name="productName" placeholder="Enter product name" />
+        </div>
+        <div class="form-group">
+          <label for="category">Category *</label>
+          <select id="category" [(ngModel)]="stockEntry.category" name="category">
+            <option value="">Select category</option>
+            @for (cat of categories; track cat) {
+              <option [value]="cat">{{ cat }}</option>
+            }
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="quantity">Quantity *</label>
+          <input type="number" id="quantity" [(ngModel)]="stockEntry.quantity" name="quantity" min="0" placeholder="Enter quantity" />
+        </div>
+        <div class="form-group">
+          <label for="unitPrice">Unit Price (&#8377;) *</label>
+          <input type="number" id="unitPrice" [(ngModel)]="stockEntry.unitPrice" name="unitPrice" min="0" step="0.01" placeholder="Enter unit price" />
+        </div>
+        <div class="form-group">
+          <label>Total Value</label>
+          <div class="computed-value">&#8377;{{ totalValue | number:'1.2-2' }}</div>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="supplierName">Supplier Name *</label>
+          <input type="text" id="supplierName" [(ngModel)]="stockEntry.supplierName" name="supplierName" placeholder="Enter supplier name" />
+        </div>
+        <div class="form-group">
+          <label for="location">Location *</label>
+          <select id="location" [(ngModel)]="stockEntry.location" name="location">
+            <option value="">Select location</option>
+            @for (loc of locations; track loc) {
+              <option [value]="loc">{{ loc }}</option>
+            }
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="stockDate">Stock Date *</label>
+          <input type="date" id="stockDate" [(ngModel)]="stockEntry.stockDate" name="stockDate" />
+        </div>
+        <div class="form-group">
+          <label for="status">Status *</label>
+          <select id="status" [(ngModel)]="stockEntry.status" name="status">
+            <option value="">Select status</option>
+            @for (st of statuses; track st) {
+              <option [value]="st">{{ st }}</option>
+            }
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="remarks">Remarks</label>
+          <input type="text" id="remarks" [(ngModel)]="stockEntry.remarks" name="remarks" placeholder="Optional remarks" />
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Add Stock Entry</button>
+        <button type="button" class="btn btn-secondary" (click)="goToList()">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>

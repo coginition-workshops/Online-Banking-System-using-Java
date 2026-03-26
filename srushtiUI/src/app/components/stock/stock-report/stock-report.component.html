@@ -1,0 +1,133 @@
+<div class="stock-report">
+  <div class="page-header">
+    <h1>Stock Report</h1>
+    <button class="download-btn" (click)="downloadExcel()">
+      <span>&#128229;</span> Download Excel
+    </button>
+  </div>
+
+  <!-- Summary Cards -->
+  <div class="summary-grid">
+    <div class="summary-card">
+      <div class="summary-icon">&#128230;</div>
+      <div class="summary-info">
+        <span class="summary-label">Total Stock Items</span>
+        <span class="summary-value">{{ totalItems }}</span>
+      </div>
+    </div>
+    <div class="summary-card value">
+      <div class="summary-icon">&#8377;</div>
+      <div class="summary-info">
+        <span class="summary-label">Total Stock Value</span>
+        <span class="summary-value">&#8377;{{ totalValue | number }}</span>
+      </div>
+    </div>
+    <div class="summary-card quantity">
+      <div class="summary-icon">&#128230;</div>
+      <div class="summary-info">
+        <span class="summary-label">Total Quantity</span>
+        <span class="summary-value">{{ totalQuantity | number }}</span>
+      </div>
+    </div>
+    <div class="summary-card avg">
+      <div class="summary-icon">&#128202;</div>
+      <div class="summary-info">
+        <span class="summary-label">Average Item Value</span>
+        <span class="summary-value">&#8377;{{ (totalItems > 0 ? totalValue / totalItems : 0) | number:'1.0-0' }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Breakdown Sections -->
+  <div class="breakdown-grid">
+    <!-- Category Breakdown -->
+    <div class="breakdown-card">
+      <h2>Category Breakdown</h2>
+      <div class="breakdown-table">
+        <table>
+          <thead>
+            <tr>
+              <th>Category</th>
+              <th>Items</th>
+              <th>Value</th>
+              <th>Share</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of categoryBreakdown; track item.category) {
+              <tr>
+                <td><span class="category-badge">{{ item.category }}</span></td>
+                <td>{{ item.count }}</td>
+                <td class="amount">&#8377;{{ item.amount | number }}</td>
+                <td>
+                  <div class="progress-bar">
+                    <div class="progress-fill" [style.width.%]="getPercentage(item.amount, totalValue)"></div>
+                    <span class="progress-text">{{ getPercentage(item.amount, totalValue) }}%</span>
+                  </div>
+                </td>
+              </tr>
+            }
+            @if (categoryBreakdown.length === 0) {
+              <tr>
+                <td colspan="4" class="no-data">No data available</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Location Breakdown -->
+    <div class="breakdown-card">
+      <h2>Location Breakdown</h2>
+      <div class="breakdown-table">
+        <table>
+          <thead>
+            <tr>
+              <th>Location</th>
+              <th>Items</th>
+              <th>Value</th>
+              <th>Share</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of locationBreakdown; track item.location) {
+              <tr>
+                <td><span class="location-badge">{{ item.location }}</span></td>
+                <td>{{ item.count }}</td>
+                <td class="amount">&#8377;{{ item.amount | number }}</td>
+                <td>
+                  <div class="progress-bar">
+                    <div class="progress-fill green" [style.width.%]="getPercentage(item.amount, totalValue)"></div>
+                    <span class="progress-text">{{ getPercentage(item.amount, totalValue) }}%</span>
+                  </div>
+                </td>
+              </tr>
+            }
+            @if (locationBreakdown.length === 0) {
+              <tr>
+                <td colspan="4" class="no-data">No data available</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Status Breakdown -->
+  <div class="status-section">
+    <div class="breakdown-card">
+      <h2>Stock Status Overview</h2>
+      <div class="status-grid">
+        @for (item of statusBreakdown; track item.status) {
+          <div class="status-card" [ngClass]="getStatusClass(item.status)">
+            <div class="status-label">{{ item.status }}</div>
+            <div class="status-count">{{ item.count }} items</div>
+            <div class="status-value">&#8377;{{ item.amount | number }}</div>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+</div>
