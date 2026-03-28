@@ -18,7 +18,7 @@ public class ExcelValidationController : ControllerBase
     private readonly SchemaInferenceService _schemaInferenceService;
     private readonly ILogger<ExcelValidationController> _logger;
 
-    private static readonly string[] AllowedExtensions = { ".xlsx", ".xls" };
+    private static readonly string[] AllowedExtensions = { ".xlsx" };
     private const long MaxFileSize = 10 * 1024 * 1024; // 10 MB
 
     public ExcelValidationController(
@@ -37,7 +37,7 @@ public class ExcelValidationController : ControllerBase
     /// Validates an uploaded Excel file against an optional column schema.
     /// If no schema is provided, column types are inferred automatically.
     /// </summary>
-    /// <param name="file">The Excel file (.xlsx/.xls) to validate.</param>
+    /// <param name="file">The Excel file (.xlsx) to validate.</param>
     /// <param name="schemaJson">
     /// Optional JSON string defining column schemas. Example:
     /// [{"ColumnName":"Name","ExpectedType":"String","IsRequired":true},
@@ -63,7 +63,7 @@ public class ExcelValidationController : ControllerBase
         // Validate file extension
         var extension = Path.GetExtension(file.FileName)?.ToLowerInvariant();
         if (string.IsNullOrEmpty(extension) || !AllowedExtensions.Contains(extension))
-            return BadRequest(new ProblemDetails { Detail = "Only .xlsx and .xls files are accepted." });
+            return BadRequest(new ProblemDetails { Detail = "Only .xlsx files are accepted." });
 
         try
         {
@@ -105,13 +105,13 @@ public class ExcelValidationController : ControllerBase
         catch (JsonException ex)
         {
             _logger.LogError(ex, "Failed to parse the provided schema JSON.");
-            return BadRequest(new ProblemDetails { Detail = "Invalid schema JSON format. " + ex.Message });
+            return BadRequest(new ProblemDetails { Detail = "Invalid schema JSON format. Please check the schemaJson field." });
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error during Excel validation.");
             return StatusCode(StatusCodes.Status500InternalServerError,
-                new ProblemDetails { Detail = "An error occurred while processing the file. " + ex.Message });
+                new ProblemDetails { Detail = "An unexpected error occurred while processing the file." });
         }
     }
 
