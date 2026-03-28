@@ -103,7 +103,7 @@ export class PurchaseComponent implements OnInit {
 
   onProductChange(item: any): void {
     const p = this.products.find(x => x.id == item.productId);
-    if (p) { item.unitPrice = p.costPrice; this.calcItemTotal(item); }
+    if (p) { item.unitPrice = p.unitPrice; this.calcItemTotal(item); }
   }
   calcItemTotal(item: any): void { item.totalPrice = item.quantity * item.unitPrice; }
   getTotal(): number { return this.newPurchase.items.reduce((s: number, i: any) => s + (i.totalPrice || 0), 0); }
@@ -112,7 +112,8 @@ export class PurchaseComponent implements OnInit {
 
   submitPurchase(): void {
     this.saving = true;
-    this.api.createPurchase(this.newPurchase).subscribe({
+    const payload = { ...this.newPurchase, supplierId: Number(this.newPurchase.supplierId), items: this.newPurchase.items.map((i: any) => ({ ...i, productId: Number(i.productId) })) };
+    this.api.createPurchase(payload).subscribe({
       next: (r) => { this.saving = false; if (r.success) { this.showForm = false; this.loadPurchases(); this.resetForm(); } },
       error: () => this.saving = false
     });

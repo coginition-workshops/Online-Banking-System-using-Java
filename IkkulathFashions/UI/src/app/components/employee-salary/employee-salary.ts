@@ -139,7 +139,8 @@ export class EmployeeSalaryComponent implements OnInit {
 
   submitSalary(): void {
     this.saving = true;
-    this.api.createSalary(this.newSalary).subscribe({
+    const payload = { ...this.newSalary, employeeId: Number(this.newSalary.employeeId) };
+    this.api.createSalary(payload).subscribe({
       next: (r) => { this.saving = false; if (r.success) { this.showForm = false; this.loadSalaries(); this.newSalary = { employeeId: '', month: '', basicSalary: 0, allowances: 0, deductions: 0 }; } },
       error: () => this.saving = false
     });

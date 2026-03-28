@@ -108,7 +108,7 @@ export class PurchaseReturnComponent implements OnInit {
 
   onProductChange(item: any): void {
     const p = this.products.find(x => x.id == item.productId);
-    if (p) { item.unitPrice = p.costPrice; this.calcTotal(item); }
+    if (p) { item.unitPrice = p.unitPrice; this.calcTotal(item); }
   }
   calcTotal(item: any): void { item.totalPrice = item.quantity * item.unitPrice; }
   getTotal(): number { return this.newReturn.items.reduce((s: number, i: any) => s + (i.totalPrice || 0), 0); }
@@ -117,7 +117,8 @@ export class PurchaseReturnComponent implements OnInit {
 
   submitReturn(): void {
     this.saving = true;
-    this.api.createPurchaseReturn(this.newReturn).subscribe({
+    const payload = { ...this.newReturn, purchaseId: Number(this.newReturn.purchaseId), items: this.newReturn.items.map((i: any) => ({ ...i, productId: Number(i.productId) })) };
+    this.api.createPurchaseReturn(payload).subscribe({
       next: (r) => { this.saving = false; if (r.success) { this.showForm = false; this.loadReturns(); } },
       error: () => this.saving = false
     });

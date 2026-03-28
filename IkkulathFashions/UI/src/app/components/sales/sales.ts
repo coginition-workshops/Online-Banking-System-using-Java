@@ -38,7 +38,7 @@ import { ApiService } from '../../services/api.service';
           <div class="col-md-4">
             <select class="form-select" [(ngModel)]="item.productId" (change)="onProductChange(item)">
               <option value="">Select Product</option>
-              <option *ngFor="let p of products" [value]="p.id">{{ p.name }} ({{ p.sellingPrice | currency:'INR' }})</option>
+              <option *ngFor="let p of products" [value]="p.id">{{ p.name }} ({{ p.unitPrice | currency:'INR' }})</option>
             </select>
           </div>
           <div class="col-md-2">
@@ -118,7 +118,7 @@ export class SalesComponent implements OnInit {
 
   onProductChange(item: any): void {
     const product = this.products.find(p => p.id == item.productId);
-    if (product) { item.unitPrice = product.sellingPrice; this.calcItemTotal(item); }
+    if (product) { item.unitPrice = product.unitPrice; this.calcItemTotal(item); }
   }
 
   calcItemTotal(item: any): void { item.totalPrice = item.quantity * item.unitPrice; }
@@ -128,7 +128,8 @@ export class SalesComponent implements OnInit {
 
   submitSale(): void {
     this.saving = true;
-    this.api.createSale(this.newSale).subscribe({
+    const payload = { ...this.newSale, customerId: Number(this.newSale.customerId), items: this.newSale.items.map((i: any) => ({ ...i, productId: Number(i.productId) })) };
+    this.api.createSale(payload).subscribe({
       next: (r) => { this.saving = false; if (r.success) { this.showForm = false; this.loadSales(); this.resetForm(); } },
       error: () => this.saving = false
     });
