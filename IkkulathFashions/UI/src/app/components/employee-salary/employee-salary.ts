@@ -28,7 +28,14 @@ import { ApiService } from '../../services/api.service';
           </div>
           <div class="col-md-2">
             <label class="form-label">Month</label>
-            <input type="month" class="form-control" [(ngModel)]="newSalary.month">
+            <select class="form-select" [(ngModel)]="newSalary.month">
+              <option [value]="0">Select</option>
+              <option *ngFor="let m of [1,2,3,4,5,6,7,8,9,10,11,12]" [value]="m">{{ m }}</option>
+            </select>
+          </div>
+          <div class="col-md-1">
+            <label class="form-label">Year</label>
+            <input type="number" class="form-control" [(ngModel)]="newSalary.year">
           </div>
           <div class="col-md-2">
             <label class="form-label">Basic Salary</label>
@@ -121,7 +128,7 @@ export class EmployeeSalaryComponent implements OnInit {
   saving = false;
   tab = 'all';
   netSalary = 0;
-  newSalary: any = { employeeId: '', month: '', basicSalary: 0, allowances: 0, deductions: 0 };
+  newSalary: any = { employeeId: '', month: new Date().getMonth() + 1, year: new Date().getFullYear(), basicSalary: 0, allowances: 0, deductions: 0 };
 
   constructor(private api: ApiService) {}
 
@@ -139,9 +146,9 @@ export class EmployeeSalaryComponent implements OnInit {
 
   submitSalary(): void {
     this.saving = true;
-    const payload = { ...this.newSalary, employeeId: Number(this.newSalary.employeeId) };
+    const payload = { employeeId: Number(this.newSalary.employeeId), month: Number(this.newSalary.month), year: Number(this.newSalary.year), allowances: Number(this.newSalary.allowances), deductions: Number(this.newSalary.deductions), basicSalary: Number(this.newSalary.basicSalary) };
     this.api.createSalary(payload).subscribe({
-      next: (r) => { this.saving = false; if (r.success) { this.showForm = false; this.loadSalaries(); this.newSalary = { employeeId: '', month: '', basicSalary: 0, allowances: 0, deductions: 0 }; } },
+      next: (r) => { this.saving = false; if (r.success) { this.showForm = false; this.loadSalaries(); this.newSalary = { employeeId: '', month: new Date().getMonth() + 1, year: new Date().getFullYear(), basicSalary: 0, allowances: 0, deductions: 0 }; } },
       error: () => this.saving = false
     });
   }
