@@ -1,0 +1,6 @@
+IkkulathFashions/UI/dist/
+IkkulathFashions/UI/node_modules/
+IkkulathFashions/UI/.angular/
+IkkulathFashions/API/bin/
+IkkulathFashions/API/obj/
+IkkulathFashions/API/*.db
